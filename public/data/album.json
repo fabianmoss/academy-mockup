@@ -1,0 +1,845 @@
+{
+  "trackCount": 105,
+  "tracks": [
+    {
+      "index": 1,
+      "label": "Appels de labour Poitou-Charentes",
+      "timestamp": "00:00",
+      "start": 0,
+      "duration": 76,
+      "selectedId": "appels-de-labour"
+    },
+    {
+      "index": 2,
+      "label": "d'Appel au bétail Suisse",
+      "timestamp": "01:16",
+      "start": 76,
+      "duration": 68,
+      "selectedId": null
+    },
+    {
+      "index": 3,
+      "label": "Rituel des origines du monde Paraguay",
+      "timestamp": "02:24",
+      "start": 144,
+      "duration": 212,
+      "selectedId": "rituel-des-origines"
+    },
+    {
+      "index": 4,
+      "label": "Appels de chasse mongombi Centrafrique",
+      "timestamp": "05:56",
+      "start": 356,
+      "duration": 76,
+      "selectedId": null
+    },
+    {
+      "index": 5,
+      "label": "Chant funèbre Albanie",
+      "timestamp": "07:12",
+      "start": 432,
+      "duration": 138,
+      "selectedId": "chant-funebre"
+    },
+    {
+      "index": 6,
+      "label": "Chant pour le rituel des morts Paraguay",
+      "timestamp": "09:30",
+      "start": 570,
+      "duration": 104,
+      "selectedId": null
+    },
+    {
+      "index": 7,
+      "label": "Chant individuel Irian Jaya",
+      "timestamp": "11:14",
+      "start": 674,
+      "duration": 138,
+      "selectedId": "chant-individuel"
+    },
+    {
+      "index": 8,
+      "label": "Deux chants diphoniques Mongolie",
+      "timestamp": "13:32",
+      "start": 812,
+      "duration": 104,
+      "selectedId": "deux-chants-diphoniques"
+    },
+    {
+      "index": 9,
+      "label": "Chœur kecak Indonesia",
+      "timestamp": "15:16",
+      "start": 916,
+      "duration": 184,
+      "selectedId": "choeur-kecak"
+    },
+    {
+      "index": 10,
+      "label": "Cris et jeux de Sanza Centrafrique",
+      "timestamp": "18:20",
+      "start": 1100,
+      "duration": 88,
+      "selectedId": null
+    },
+    {
+      "index": 11,
+      "label": "Interjections du théâtre no Japon",
+      "timestamp": "19:48",
+      "start": 1188,
+      "duration": 82,
+      "selectedId": null
+    },
+    {
+      "index": 12,
+      "label": "Lamentations funèbres Pays de l'Oach",
+      "timestamp": "21:10",
+      "start": 1270,
+      "duration": 100,
+      "selectedId": null
+    },
+    {
+      "index": 13,
+      "label": "Ballade Valachie",
+      "timestamp": "22:50",
+      "start": 1370,
+      "duration": 182,
+      "selectedId": null
+    },
+    {
+      "index": 14,
+      "label": "Chant chuchote et cithare Burundi",
+      "timestamp": "25:52",
+      "start": 1552,
+      "duration": 84,
+      "selectedId": null
+    },
+    {
+      "index": 15,
+      "label": "Chant de chamane Argentine",
+      "timestamp": "27:16",
+      "start": 1636,
+      "duration": 120,
+      "selectedId": null
+    },
+    {
+      "index": 16,
+      "label": "Chant de guérison Madagascar",
+      "timestamp": "29:16",
+      "start": 1756,
+      "duration": 90,
+      "selectedId": null
+    },
+    {
+      "index": 17,
+      "label": "Chant Ihamma Mali",
+      "timestamp": "30:46",
+      "start": 1846,
+      "duration": 140,
+      "selectedId": null
+    },
+    {
+      "index": 18,
+      "label": "Chant pour ramer Bahrein",
+      "timestamp": "33:06",
+      "start": 1986,
+      "duration": 162,
+      "selectedId": null
+    },
+    {
+      "index": 19,
+      "label": "Chant redoblado Îles Baléares",
+      "timestamp": "35:48",
+      "start": 2148,
+      "duration": 94,
+      "selectedId": null
+    },
+    {
+      "index": 20,
+      "label": "Deux chants de jeu et de danse Tuvalu",
+      "timestamp": "37:22",
+      "start": 2242,
+      "duration": 84,
+      "selectedId": null
+    },
+    {
+      "index": 21,
+      "label": "Discours rituel Nouvelle-Calédonie",
+      "timestamp": "38:46",
+      "start": 2326,
+      "duration": 102,
+      "selectedId": null
+    },
+    {
+      "index": 22,
+      "label": "Louange d'Allah Kenya",
+      "timestamp": "40:28",
+      "start": 2428,
+      "duration": 84,
+      "selectedId": null
+    },
+    {
+      "index": 23,
+      "label": "Psalmodie bouddhique Ladakh",
+      "timestamp": "41:52",
+      "start": 2512,
+      "duration": 138,
+      "selectedId": null
+    },
+    {
+      "index": 24,
+      "label": "Récitation du Coran Maroc",
+      "timestamp": "44:10",
+      "start": 2650,
+      "duration": 134,
+      "selectedId": null
+    },
+    {
+      "index": 25,
+      "label": "Récitation du rig véda Kerala",
+      "timestamp": "46:24",
+      "start": 2784,
+      "duration": 108,
+      "selectedId": null
+    },
+    {
+      "index": 26,
+      "label": "Trois jeux de gorge Canada",
+      "timestamp": "48:12",
+      "start": 2892,
+      "duration": 144,
+      "selectedId": null
+    },
+    {
+      "index": 27,
+      "label": "Sermon d'un pasteur femme Etats-Unis",
+      "timestamp": "50:36",
+      "start": 3036,
+      "duration": 182,
+      "selectedId": null
+    },
+    {
+      "index": 28,
+      "label": "Psalmodie bouddhique Tibet",
+      "timestamp": "53:38",
+      "start": 3218,
+      "duration": 94,
+      "selectedId": null
+    },
+    {
+      "index": 29,
+      "label": "Psalmodie bouddhique Corée du Sud",
+      "timestamp": "55:12",
+      "start": 3312,
+      "duration": 182,
+      "selectedId": null
+    },
+    {
+      "index": 30,
+      "label": "Chants d'hommes Papouasie-Nouvelle-Guinée",
+      "timestamp": "58:14",
+      "start": 3494,
+      "duration": 116,
+      "selectedId": null
+    },
+    {
+      "index": 31,
+      "label": "Chant de femmes Guadalcanal",
+      "timestamp": "01:00:10",
+      "start": 3610,
+      "duration": 98,
+      "selectedId": null
+    },
+    {
+      "index": 32,
+      "label": "Chant de guérison Namibie",
+      "timestamp": "01:01:48",
+      "start": 3708,
+      "duration": 128,
+      "selectedId": null
+    },
+    {
+      "index": 33,
+      "label": "Chant yodle Malawi",
+      "timestamp": "01:03:56",
+      "start": 3836,
+      "duration": 85,
+      "selectedId": "chant-yodle"
+    },
+    {
+      "index": 34,
+      "label": "Récitation épique Japon",
+      "timestamp": "01:05:21",
+      "start": 3921,
+      "duration": 361,
+      "selectedId": null
+    },
+    {
+      "index": 35,
+      "label": "Yodel Appenzell",
+      "timestamp": "01:18:36",
+      "start": 4716,
+      "duration": 50,
+      "selectedId": null
+    },
+    {
+      "index": 36,
+      "label": "Air d'un opéra de Pékin China",
+      "timestamp": "01:11:22",
+      "start": 4282,
+      "duration": 102,
+      "selectedId": null
+    },
+    {
+      "index": 37,
+      "label": "Chant avec mirliton Honduras",
+      "timestamp": "01:13:04",
+      "start": 4384,
+      "duration": 44,
+      "selectedId": null
+    },
+    {
+      "index": 38,
+      "label": "Chant classique persan Iran",
+      "timestamp": "01:13:48",
+      "start": 4428,
+      "duration": 98,
+      "selectedId": null
+    },
+    {
+      "index": 39,
+      "label": "Chant d'initiation de filles Centrafrique",
+      "timestamp": "01:15:26",
+      "start": 4526,
+      "duration": 53,
+      "selectedId": null
+    },
+    {
+      "index": 40,
+      "label": "Chant de gloire République de Sakha",
+      "timestamp": "01:16:19",
+      "start": 4579,
+      "duration": 117,
+      "selectedId": null
+    },
+    {
+      "index": 41,
+      "label": "Chant de responsorial d'hommes Etats-Unis",
+      "timestamp": "01:18:16",
+      "start": 4696,
+      "duration": 20,
+      "selectedId": null
+    },
+    {
+      "index": 42,
+      "label": "Chant de style dhrupad Inde",
+      "timestamp": "01:19:26",
+      "start": 4766,
+      "duration": 134,
+      "selectedId": "chant-dhrupad"
+    },
+    {
+      "index": 43,
+      "label": "Chant du théâtre hat cheo Municipalité de Hanoï",
+      "timestamp": "01:21:40",
+      "start": 4900,
+      "duration": 140,
+      "selectedId": null
+    },
+    {
+      "index": 44,
+      "label": "Chant épique Iran",
+      "timestamp": "01:24:00",
+      "start": 5040,
+      "duration": 127,
+      "selectedId": null
+    },
+    {
+      "index": 45,
+      "label": "Chant flamenco Andalousie",
+      "timestamp": "01:26:07",
+      "start": 5167,
+      "duration": 129,
+      "selectedId": null
+    },
+    {
+      "index": 46,
+      "label": "Chant long Mongolie",
+      "timestamp": "01:28:16",
+      "start": 5296,
+      "duration": 178,
+      "selectedId": null
+    },
+    {
+      "index": 47,
+      "label": "Chants de louanges Guinee",
+      "timestamp": "01:31:14",
+      "start": 5474,
+      "duration": 202,
+      "selectedId": null
+    },
+    {
+      "index": 48,
+      "label": "Chant et flûte de pan 'au waa Malaita",
+      "timestamp": "01:34:36",
+      "start": 5676,
+      "duration": 26,
+      "selectedId": null
+    },
+    {
+      "index": 49,
+      "label": "Danse en rond Bretagne",
+      "timestamp": "01:35:02",
+      "start": 5702,
+      "duration": 176,
+      "selectedId": null
+    },
+    {
+      "index": 50,
+      "label": "Didjeridu et partie vocale",
+      "timestamp": "01:37:58",
+      "start": 5878,
+      "duration": 88,
+      "selectedId": null
+    },
+    {
+      "index": 51,
+      "label": "Flûte narh avec bourdon vocal",
+      "timestamp": "01:39:26",
+      "start": 5966,
+      "duration": 126,
+      "selectedId": null
+    },
+    {
+      "index": 52,
+      "label": "Improvisation Asie",
+      "timestamp": "01:41:32",
+      "start": 6092,
+      "duration": 149,
+      "selectedId": null
+    },
+    {
+      "index": 53,
+      "label": "La-sbat mâ yi'ûd 'Atâba wa-mijâna Liban",
+      "timestamp": "01:44:01",
+      "start": 6241,
+      "duration": 175,
+      "selectedId": null
+    },
+    {
+      "index": 54,
+      "label": "Musique de concert tembang Java",
+      "timestamp": "01:46:56",
+      "start": 6416,
+      "duration": 160,
+      "selectedId": null
+    },
+    {
+      "index": 55,
+      "label": "Voix des esprits mai Papouasie-Nouvelle-Guinée Terre d'Arnhem",
+      "timestamp": "01:49:36",
+      "start": 6576,
+      "duration": 44,
+      "selectedId": null
+    },
+    {
+      "index": 56,
+      "label": "Voix des esprits pondo Kaku et Gooli Cte d'Ivoire",
+      "timestamp": "01:50:20",
+      "start": 6620,
+      "duration": 142,
+      "selectedId": null
+    },
+    {
+      "index": 57,
+      "label": "Voix du génie Ya Mwei Gabon",
+      "timestamp": "01:52:42",
+      "start": 6762,
+      "duration": 88,
+      "selectedId": null
+    },
+    {
+      "index": 58,
+      "label": "Voix du masque Geeglu",
+      "timestamp": "01:54:10",
+      "start": 6850,
+      "duration": 174,
+      "selectedId": null
+    },
+    {
+      "index": 59,
+      "label": "Berceuse Mali",
+      "timestamp": "01:57:04",
+      "start": 7024,
+      "duration": 92,
+      "selectedId": null
+    },
+    {
+      "index": 60,
+      "label": "Chant avec flûte pilipe Papouasie-Nouvelle-Guinée",
+      "timestamp": "01:58:36",
+      "start": 7116,
+      "duration": 51,
+      "selectedId": null
+    },
+    {
+      "index": 61,
+      "label": "Chant d'hommes tenore Sardaigne",
+      "timestamp": "01:59:27",
+      "start": 7167,
+      "duration": 67,
+      "selectedId": null
+    },
+    {
+      "index": 62,
+      "label": "Chant de danse Quebec",
+      "timestamp": "02:00:34",
+      "start": 7234,
+      "duration": 100,
+      "selectedId": null
+    },
+    {
+      "index": 63,
+      "label": "Chant de deux fillettes et chœur Cote d'Ivoire",
+      "timestamp": "02:02:14",
+      "start": 7334,
+      "duration": 119,
+      "selectedId": null
+    },
+    {
+      "index": 64,
+      "label": "Chant de fête guerewol Niger",
+      "timestamp": "02:04:13",
+      "start": 7453,
+      "duration": 158,
+      "selectedId": null
+    },
+    {
+      "index": 65,
+      "label": "Chant de la semaine sainte Sardaigne",
+      "timestamp": "02:06:51",
+      "start": 7611,
+      "duration": 193,
+      "selectedId": null
+    },
+    {
+      "index": 66,
+      "label": "Chant de labour des femmes Cot d'Ivoire",
+      "timestamp": "02:10:04",
+      "start": 7804,
+      "duration": 156,
+      "selectedId": null
+    },
+    {
+      "index": 67,
+      "label": "Chant de rite de passage Ethiopie",
+      "timestamp": "02:12:40",
+      "start": 7960,
+      "duration": 118,
+      "selectedId": null
+    },
+    {
+      "index": 68,
+      "label": "Chant de sarclage Taiwan",
+      "timestamp": "02:14:38",
+      "start": 8078,
+      "duration": 134,
+      "selectedId": null
+    },
+    {
+      "index": 69,
+      "label": "Chant de table Gourie",
+      "timestamp": "02:16:52",
+      "start": 8212,
+      "duration": 188,
+      "selectedId": "chant-de-table-gourie"
+    },
+    {
+      "index": 70,
+      "label": "Chant de travail alterné Vietnam",
+      "timestamp": "02:20:00",
+      "start": 8400,
+      "duration": 136,
+      "selectedId": null
+    },
+    {
+      "index": 71,
+      "label": "Chant diphonique kargiraa République de Touva",
+      "timestamp": "02:22:16",
+      "start": 8536,
+      "duration": 134,
+      "selectedId": null
+    },
+    {
+      "index": 72,
+      "label": "Chant et vièle monocorde Tibet",
+      "timestamp": "02:24:30",
+      "start": 8670,
+      "duration": 106,
+      "selectedId": null
+    },
+    {
+      "index": 73,
+      "label": "Chant funéraire d'hommes Mingrélie et Haut-Svaneti",
+      "timestamp": "02:26:16",
+      "start": 8776,
+      "duration": 220,
+      "selectedId": null
+    },
+    {
+      "index": 74,
+      "label": "Chant heyalo Papouasie-Nouvelle-Guinée",
+      "timestamp": "02:29:56",
+      "start": 8996,
+      "duration": 97,
+      "selectedId": null
+    },
+    {
+      "index": 75,
+      "label": "Chant himarioce Albanie",
+      "timestamp": "02:31:33",
+      "start": 9093,
+      "duration": 165,
+      "selectedId": null
+    },
+    {
+      "index": 76,
+      "label": "Chant oniugu Gabon",
+      "timestamp": "02:34:18",
+      "start": 9258,
+      "duration": 94,
+      "selectedId": null
+    },
+    {
+      "index": 77,
+      "label": "Chant paghiella Corse",
+      "timestamp": "02:35:52",
+      "start": 9352,
+      "duration": 76,
+      "selectedId": null
+    },
+    {
+      "index": 78,
+      "label": "Chant pallavi Inde",
+      "timestamp": "02:37:08",
+      "start": 9428,
+      "duration": 176,
+      "selectedId": null
+    },
+    {
+      "index": 79,
+      "label": "Chant permetarce Abanie",
+      "timestamp": "02:40:04",
+      "start": 9604,
+      "duration": 185,
+      "selectedId": null
+    },
+    {
+      "index": 80,
+      "label": "Chant pour la pluie Macédoine du Nord",
+      "timestamp": "02:43:09",
+      "start": 9789,
+      "duration": 157,
+      "selectedId": null
+    },
+    {
+      "index": 81,
+      "label": "Chant trallallero Genes",
+      "timestamp": "02:45:46",
+      "start": 9946,
+      "duration": 156,
+      "selectedId": null
+    },
+    {
+      "index": 82,
+      "label": "Chant yangango Senegal",
+      "timestamp": "02:48:22",
+      "start": 10102,
+      "duration": 180,
+      "selectedId": null
+    },
+    {
+      "index": 83,
+      "label": "Chœur d'hommes manimbong Indonesie",
+      "timestamp": "02:51:22",
+      "start": 10282,
+      "duration": 154,
+      "selectedId": null
+    },
+    {
+      "index": 84,
+      "label": "Chœur d'hommes Taiwan",
+      "timestamp": "02:53:56",
+      "start": 10436,
+      "duration": 145,
+      "selectedId": null
+    },
+    {
+      "index": 85,
+      "label": "Chœur de femmes République de l'Equateur",
+      "timestamp": "02:56:21",
+      "start": 10581,
+      "duration": 123,
+      "selectedId": null
+    },
+    {
+      "index": 86,
+      "label": "Chœur imitant des trompes Centrafrique",
+      "timestamp": "02:58:24",
+      "start": 10704,
+      "duration": 80,
+      "selectedId": "choeur-imitant-les-trompes"
+    },
+    {
+      "index": 87,
+      "label": "Danse pour appeler la pluie Indonesie",
+      "timestamp": "02:59:44",
+      "start": 10784,
+      "duration": 144,
+      "selectedId": null
+    },
+    {
+      "index": 88,
+      "label": "Deux chants diphoniques Afrique du Sud",
+      "timestamp": "03:02:08",
+      "start": 10928,
+      "duration": 123,
+      "selectedId": null
+    },
+    {
+      "index": 89,
+      "label": "Deux chants diphoniques, xöömij Mongolie",
+      "timestamp": "03:04:11",
+      "start": 11051,
+      "duration": 103,
+      "selectedId": null
+    },
+    {
+      "index": 90,
+      "label": "Flûte narh avec bourdon vocal Rajasthan",
+      "timestamp": "03:05:54",
+      "start": 11154,
+      "duration": 124,
+      "selectedId": null
+    },
+    {
+      "index": 91,
+      "label": "Grande danse ahidus Maroc",
+      "timestamp": "03:07:58",
+      "start": 11278,
+      "duration": 122,
+      "selectedId": null
+    },
+    {
+      "index": 92,
+      "label": "Hoquet voco-instrumental Centrafrique",
+      "timestamp": "03:10:00",
+      "start": 11400,
+      "duration": 96,
+      "selectedId": null
+    },
+    {
+      "index": 93,
+      "label": "Imitation de la flûte limbe Mongolie",
+      "timestamp": "03:11:36",
+      "start": 11496,
+      "duration": 66,
+      "selectedId": null
+    },
+    {
+      "index": 94,
+      "label": "Jeu de guimbarde Irlande",
+      "timestamp": "03:12:42",
+      "start": 11562,
+      "duration": 98,
+      "selectedId": null
+    },
+    {
+      "index": 95,
+      "label": "Lamentation funèbre Malaita",
+      "timestamp": "03:14:20",
+      "start": 11660,
+      "duration": 114,
+      "selectedId": null
+    },
+    {
+      "index": 96,
+      "label": "Mariage à la maison Afrique du Sud",
+      "timestamp": "03:16:14",
+      "start": 11774,
+      "duration": 46,
+      "selectedId": null
+    },
+    {
+      "index": 97,
+      "label": "(featuring the hugu instrument made from the sago-palm weevil beetle)",
+      "timestamp": "03:17:00",
+      "start": 11820,
+      "duration": 44,
+      "selectedId": null
+    },
+    {
+      "index": 98,
+      "label": "Musique de divination Centrafrique",
+      "timestamp": "03:17:44",
+      "start": 11864,
+      "duration": 122,
+      "selectedId": null
+    },
+    {
+      "index": 99,
+      "label": "Musique de fête Ethiopie",
+      "timestamp": "03:19:46",
+      "start": 11986,
+      "duration": 114,
+      "selectedId": null
+    },
+    {
+      "index": 100,
+      "label": "Vocalisation de rythmes de tambours Benin",
+      "timestamp": "03:21:40",
+      "start": 12100,
+      "duration": 86,
+      "selectedId": null
+    },
+    {
+      "index": 101,
+      "label": "Voix et jeu de flûte Laos",
+      "timestamp": "03:23:06",
+      "start": 12186,
+      "duration": 136,
+      "selectedId": null
+    },
+    {
+      "index": 102,
+      "label": "Chant edho Ethiopie",
+      "timestamp": "03:25:22",
+      "start": 12322,
+      "duration": 182,
+      "selectedId": null
+    },
+    {
+      "index": 103,
+      "label": "Chant de danse rituel suahongi Salomon",
+      "timestamp": "03:28:24",
+      "start": 12504,
+      "duration": 155,
+      "selectedId": null
+    },
+    {
+      "index": 104,
+      "label": "Chant de carnaval Bolivie",
+      "timestamp": "03:30:59",
+      "start": 12659,
+      "duration": 105,
+      "selectedId": null
+    },
+    {
+      "index": 105,
+      "label": "Chant de danse Haut Xingu",
+      "timestamp": "03:32:44",
+      "start": 12764,
+      "duration": 82,
+      "selectedId": null
+    }
+  ]
+}

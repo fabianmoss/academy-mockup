@@ -1,0 +1,12 @@
+[
+  {"id":"appels-de-labour","num":1,"title":"Appels de labour","region":"Poitou-Charentes, France","start":0,"end":76,"note":"Work calls separated by long silences; sparse pitch activity makes both pitch and pulse estimates fragile."},
+  {"id":"rituel-des-origines","num":2,"title":"Rituel des origines du monde","region":"Paraguay","start":144,"end":356,"note":"Collective ritual recording; overlapping voices and room resonance smear event boundaries."},
+  {"id":"chant-funebre","num":3,"title":"Chant funèbre","region":"Albania","start":432,"end":570,"note":"Expressive lament that moves between speech-like and pitched delivery; pitched frames are intermittent."},
+  {"id":"chant-individuel","num":4,"title":"Chant individuel","region":"Irian Jaya","start":674,"end":812,"note":"Solo vocal line from a non-12-TET tradition; 12-TET note names are approximate reference points only."},
+  {"id":"deux-chants-diphoniques","num":5,"title":"Deux chants diphoniques","region":"Mongolia","start":812,"end":916,"note":"Overtone singing: the multi-pitch view shows the overtone series above the fundamental, where a single pitch trace misses much of the musical interest."},
+  {"id":"choeur-kecak","num":6,"title":"Chœur kecak","region":"Indonesia","start":916,"end":1100,"note":"Dense interlocking group chant; pulse is clear, while the multi-pitch view shows several concurrent pitch bands."},
+  {"id":"chant-yodle","num":7,"title":"Chant yodle","region":"Malawi","start":3836,"end":3921,"note":"Rapid register shifts; pitch and formant estimates are informative but sensitive to frame-by-frame framing."},
+  {"id":"chant-dhrupad","num":8,"title":"Chant de style dhrupad","region":"India","start":4766,"end":4900,"note":"Raga-based singing with drone; multi-pitch salience shows voice and drone together, and 12-TET pitch-class labels remain approximate."},
+  {"id":"chant-de-table-gourie","num":9,"title":"Chant de table Gourie","region":"Georgia","start":8212,"end":8400,"note":"Multi-voice table singing; a single pitch contour under-represents the overlapping voices, so Figure 2 shows multi-pitch salience and concurrent f0 candidates."},
+  {"id":"choeur-imitant-les-trompes","num":10,"title":"Chœur imitant des trompes","region":"Central African Republic","start":10704,"end":10784,"note":"Hocketed imitation of trumpets; shared pulse and local spectral peaks matter more than one continuous melody, and multi-pitch estimates show the overlapping pitch bands."}
+]
