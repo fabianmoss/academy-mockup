@@ -4202,3 +4202,90 @@ body::before {
     height: auto;
   }
 }
+
+/* Footer proposal acknowledgement */
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+
+.colophon-proposal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.proposal-text {
+  margin: 0;
+  max-width: 42ch;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.proposal-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.proposal-logos a {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.58;
+  filter: grayscale(1);
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+.proposal-logos a:hover,
+.proposal-logos a:focus-visible {
+  opacity: 1;
+  filter: none;
+}
+
+.proposal-logo {
+  display: block;
+  width: auto;
+}
+
+.proposal-logo-badw {
+  height: 24px;
+}
+
+.proposal-logo-bbaw {
+  height: 42px;
+}
+
+@media (max-width: 700px) {
+  .colophon {
+    align-items: flex-start;
+  }
+
+  .colophon-proposal {
+    align-items: flex-start;
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .proposal-logos {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .proposal-logo-badw {
+    height: 20px;
+  }
+
+  .proposal-logo-bbaw {
+    height: 34px;
+  }
+}

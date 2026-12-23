@@ -52,6 +52,42 @@ export function Colophon() {
           ))}
         </div>
       </section>
+      <section className="colophon-proposal" aria-label="Project proposal academies">
+        <p className="proposal-text">
+          Project proposal for the Bavarian and Berlin-Brandenburg Academies of Sciences and
+          Humanities
+        </p>
+        <div className="proposal-logos">
+          <a
+            href="https://www.badw.de/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Bavarian Academy of Sciences and Humanities"
+            title="Bavarian Academy of Sciences and Humanities"
+          >
+            <img
+              className="proposal-logo proposal-logo-badw"
+              src={assetUrl('logos/badw.svg')}
+              alt=""
+              aria-hidden="true"
+            />
+          </a>
+          <a
+            href="https://www.bbaw.de/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Berlin-Brandenburg Academy of Sciences and Humanities"
+            title="Berlin-Brandenburg Academy of Sciences and Humanities"
+          >
+            <img
+              className="proposal-logo proposal-logo-bbaw"
+              src={assetUrl('logos/bbaw.svg')}
+              alt=""
+              aria-hidden="true"
+            />
+          </a>
+        </div>
+      </section>
     </footer>
   );
 }
