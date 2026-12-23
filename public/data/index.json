@@ -5,28 +5,130 @@
     "year": 1996,
     "label": "Le Chant du Monde",
     "sourceUrl": "https://www.youtube.com/watch?v=l2_6FqiNfdU",
-    "methodNotes": "Analyses computed from audio split at the track timestamps in the album video description. Estimates are exploratory and not definitive; pitch and tonal-center labels use 12-TET note names only as approximate reference points. Multi-estimator diagnostics (DP/PLP/autocorrelation tempo, CENS/CQT center, quarter stability, formant spread) and a multi-pitch salience/pitch-candidate analysis (Essentia MultiPitchKlapuri + PitchSalienceFunction) applied to every track expose where the evidence is weak or conflicting."
+    "methodNotes": "Analyses computed from audio split at the track timestamps in the album video description. Estimates are exploratory and not definitive; pitch and tonal-center labels use 12-TET note names only as approximate reference points. Multi-estimator diagnostics (DP/PLP/autocorrelation tempo, CENS/CQT center, quarter stability) and a multi-pitch salience/pitch-candidate analysis (Essentia MultiPitchKlapuri + PitchSalienceFunction) applied to every track expose where the evidence is weak or conflicting."
   },
   "tracks": [
     {
-      "id": "appels-de-labour",
+      "id": "keklik-gibi",
       "num": 1,
-      "title": "Appels de labour",
-      "region": "Poitou-Charentes, France",
-      "note": "Work calls separated by long silences; sparse pitch activity makes both pitch and pulse estimates fragile.",
+      "title": "Keklik Gibi",
+      "region": "Anatolia, Turkey",
+      "mcuId": "mcu1",
+      "mcu": "Turkish",
+      "metadata": {
+        "collection": "Audiovisual recordings",
+        "performers": "Placeholder — performers to be documented",
+        "recording": "Placeholder — recording date, place and context to be documented",
+        "language": "Placeholder — language or variety to be documented",
+        "rightsHolder": "Placeholder — rights holder to be documented",
+        "license": "Placeholder — licence status to be documented",
+        "citationNote": "Placeholder — citation and reuse details to be documented"
+      },
       "albumStart": 0,
-      "albumEnd": 76,
-      "duration": 76.02,
-      "audio": "/audio/appels-de-labour.mp3",
-      "data": "/data/appels-de-labour.json",
+      "albumEnd": 243,
+      "duration": 242.02,
+      "audio": "/audio/keklik-gibi.mp3",
+      "sourceUrl": "https://www.youtube.com/watch?v=jnG_AqL1xoc",
+      "video": {
+        "provider": "youtube",
+        "videoId": "jnG_AqL1xoc",
+        "annotations": [
+          {
+            "id": "keklik-gibi-ann-1",
+            "start": 10,
+            "end": 18,
+            "label": "Placeholder annotation 1",
+            "body": "Placeholder manual note for the passage around 0:10."
+          },
+          {
+            "id": "keklik-gibi-ann-2",
+            "start": 30,
+            "end": 38,
+            "label": "Placeholder annotation 2",
+            "body": "Placeholder manual note for the passage around 0:30."
+          },
+          {
+            "id": "keklik-gibi-ann-3",
+            "start": 51,
+            "end": 59,
+            "label": "Placeholder annotation 3",
+            "body": "Placeholder manual note for the passage around 0:51."
+          },
+          {
+            "id": "keklik-gibi-ann-4",
+            "start": 71,
+            "end": 79,
+            "label": "Placeholder annotation 4",
+            "body": "Placeholder manual note for the passage around 1:11."
+          },
+          {
+            "id": "keklik-gibi-ann-5",
+            "start": 91,
+            "end": 99,
+            "label": "Placeholder annotation 5",
+            "body": "Placeholder manual note for the passage around 1:31."
+          },
+          {
+            "id": "keklik-gibi-ann-6",
+            "start": 111,
+            "end": 119,
+            "label": "Placeholder annotation 6",
+            "body": "Placeholder manual note for the passage around 1:51."
+          },
+          {
+            "id": "keklik-gibi-ann-7",
+            "start": 132,
+            "end": 140,
+            "label": "Placeholder annotation 7",
+            "body": "Placeholder manual note for the passage around 2:12."
+          },
+          {
+            "id": "keklik-gibi-ann-8",
+            "start": 152,
+            "end": 160,
+            "label": "Placeholder annotation 8",
+            "body": "Placeholder manual note for the passage around 2:32."
+          },
+          {
+            "id": "keklik-gibi-ann-9",
+            "start": 172,
+            "end": 180,
+            "label": "Placeholder annotation 9",
+            "body": "Placeholder manual note for the passage around 2:52."
+          },
+          {
+            "id": "keklik-gibi-ann-10",
+            "start": 192,
+            "end": 200,
+            "label": "Placeholder annotation 10",
+            "body": "Placeholder manual note for the passage around 3:12."
+          },
+          {
+            "id": "keklik-gibi-ann-11",
+            "start": 213,
+            "end": 221,
+            "label": "Placeholder annotation 11",
+            "body": "Placeholder manual note for the passage around 3:33."
+          },
+          {
+            "id": "keklik-gibi-ann-12",
+            "start": 233,
+            "end": 241,
+            "label": "Placeholder annotation 12",
+            "body": "Placeholder manual note for the passage around 3:53."
+          }
+        ]
+      },
+      "note": "Turkish folk song (türkü) selected for MCU1 Turkish; placeholder note pending curation.",
+      "data": "/data/keklik-gibi.json",
       "summary": {
-        "bpm": 129.2,
-        "beatConfidence": 0.13,
-        "centerName": "C♯",
-        "tonalConfidence": 0.48,
-        "pitchMeanVoices": 1.29,
-        "pitchMultiFraction": 0.52,
-        "hnrMedian": 13.3
+        "bpm": 117.5,
+        "beatConfidence": 0.51,
+        "centerName": "E",
+        "tonalConfidence": 0.82,
+        "pitchMeanVoices": 1.76,
+        "pitchMultiFraction": 0.76,
+        "hnrMedian": null
       }
     },
     {
@@ -34,11 +136,22 @@
       "num": 2,
       "title": "Rituel des origines du monde",
       "region": "Paraguay",
-      "note": "Collective ritual recording; overlapping voices and room resonance smear event boundaries.",
+      "mcuId": "mcu2",
+      "mcu": "Andean (Southern Cone)",
+      "metadata": {
+        "collection": "Les Voix du Monde",
+        "performers": "Placeholder — performers to be documented",
+        "recording": "Placeholder — recording date, place and context to be documented",
+        "language": "Placeholder — language or variety to be documented",
+        "rightsHolder": "Placeholder — rights holder to be documented",
+        "license": "Placeholder — licence status to be documented",
+        "citationNote": "Placeholder — citation and reuse details to be documented"
+      },
       "albumStart": 144,
       "albumEnd": 356,
       "duration": 212.02,
       "audio": "/audio/rituel-des-origines.mp3",
+      "note": "Collective ritual recording; overlapping voices and room resonance smear event boundaries.",
       "data": "/data/rituel-des-origines.json",
       "summary": {
         "bpm": 129.2,
@@ -47,166 +160,30 @@
         "tonalConfidence": 0.53,
         "pitchMeanVoices": 1.61,
         "pitchMultiFraction": 0.61,
-        "hnrMedian": 7.8
-      }
-    },
-    {
-      "id": "chant-funebre",
-      "num": 3,
-      "title": "Chant funèbre",
-      "region": "Albania",
-      "note": "Expressive lament that moves between speech-like and pitched delivery; pitched frames are intermittent.",
-      "albumStart": 432,
-      "albumEnd": 570,
-      "duration": 138.02,
-      "audio": "/audio/chant-funebre.mp3",
-      "data": "/data/chant-funebre.json",
-      "summary": {
-        "bpm": 123.0,
-        "beatConfidence": 0.07,
-        "centerName": "D",
-        "tonalConfidence": 0.39,
-        "pitchMeanVoices": 1.66,
-        "pitchMultiFraction": 0.69,
-        "hnrMedian": 5.5
-      }
-    },
-    {
-      "id": "chant-individuel",
-      "num": 4,
-      "title": "Chant individuel",
-      "region": "Irian Jaya",
-      "note": "Solo vocal line from a non-12-TET tradition; 12-TET note names are approximate reference points only.",
-      "albumStart": 674,
-      "albumEnd": 812,
-      "duration": 138.02,
-      "audio": "/audio/chant-individuel.mp3",
-      "data": "/data/chant-individuel.json",
-      "summary": {
-        "bpm": 117.5,
-        "beatConfidence": 0.08,
-        "centerName": "D♯",
-        "tonalConfidence": 0.34,
-        "pitchMeanVoices": 1.74,
-        "pitchMultiFraction": 0.74,
-        "hnrMedian": 10.4
-      }
-    },
-    {
-      "id": "deux-chants-diphoniques",
-      "num": 5,
-      "title": "Deux chants diphoniques",
-      "region": "Mongolia",
-      "note": "Overtone singing: the multi-pitch view shows the overtone series above the fundamental, where a single pitch trace misses much of the musical interest.",
-      "albumStart": 812,
-      "albumEnd": 916,
-      "duration": 104.0,
-      "audio": "/audio/deux-chants-diphoniques.mp3",
-      "data": "/data/deux-chants-diphoniques.json",
-      "summary": {
-        "bpm": 129.2,
-        "beatConfidence": 0.17,
-        "centerName": "E",
-        "tonalConfidence": 0.6,
-        "pitchMeanVoices": 1.69,
-        "pitchMultiFraction": 0.69,
-        "hnrMedian": 10.1
-      }
-    },
-    {
-      "id": "choeur-kecak",
-      "num": 6,
-      "title": "Chœur kecak",
-      "region": "Indonesia",
-      "note": "Dense interlocking group chant; pulse is clear, while the multi-pitch view shows several concurrent pitch bands.",
-      "albumStart": 916,
-      "albumEnd": 1100,
-      "duration": 184.02,
-      "audio": "/audio/choeur-kecak.mp3",
-      "data": "/data/choeur-kecak.json",
-      "summary": {
-        "bpm": 117.5,
-        "beatConfidence": 0.58,
-        "centerName": "G",
-        "tonalConfidence": 0.58,
-        "pitchMeanVoices": 1.67,
-        "pitchMultiFraction": 0.67,
-        "hnrMedian": 3.7
-      }
-    },
-    {
-      "id": "chant-yodle",
-      "num": 7,
-      "title": "Chant yodle",
-      "region": "Malawi",
-      "note": "Rapid register shifts; pitch and formant estimates are informative but sensitive to frame-by-frame framing.",
-      "albumStart": 3836,
-      "albumEnd": 3921,
-      "duration": 85.01,
-      "audio": "/audio/chant-yodle.mp3",
-      "data": "/data/chant-yodle.json",
-      "summary": {
-        "bpm": 103.4,
-        "beatConfidence": 0.23,
-        "centerName": "A",
-        "tonalConfidence": 0.38,
-        "pitchMeanVoices": 1.63,
-        "pitchMultiFraction": 0.71,
-        "hnrMedian": 18.0
-      }
-    },
-    {
-      "id": "chant-dhrupad",
-      "num": 8,
-      "title": "Chant de style dhrupad",
-      "region": "India",
-      "note": "Raga-based singing with drone; multi-pitch salience shows voice and drone together, and 12-TET pitch-class labels remain approximate.",
-      "albumStart": 4766,
-      "albumEnd": 4900,
-      "duration": 134.0,
-      "audio": "/audio/chant-dhrupad.mp3",
-      "data": "/data/chant-dhrupad.json",
-      "summary": {
-        "bpm": 112.3,
-        "beatConfidence": 0.29,
-        "centerName": "G",
-        "tonalConfidence": 0.54,
-        "pitchMeanVoices": 1.84,
-        "pitchMultiFraction": 0.85,
-        "hnrMedian": 10.3
-      }
-    },
-    {
-      "id": "chant-de-table-gourie",
-      "num": 9,
-      "title": "Chant de table Gourie",
-      "region": "Georgia",
-      "note": "Multi-voice table singing; a single pitch contour under-represents the overlapping voices, so Figure 2 shows multi-pitch salience and concurrent f0 candidates.",
-      "albumStart": 8212,
-      "albumEnd": 8400,
-      "duration": 188.01,
-      "audio": "/audio/chant-de-table-gourie.mp3",
-      "data": "/data/chant-de-table-gourie.json",
-      "summary": {
-        "bpm": 129.2,
-        "beatConfidence": 0.21,
-        "centerName": "G",
-        "tonalConfidence": 0.47,
-        "pitchMeanVoices": 1.87,
-        "pitchMultiFraction": 0.88,
-        "hnrMedian": 2.7
+        "hnrMedian": null
       }
     },
     {
       "id": "choeur-imitant-les-trompes",
-      "num": 10,
+      "num": 3,
       "title": "Chœur imitant des trompes",
       "region": "Central African Republic",
-      "note": "Hocketed imitation of trumpets; shared pulse and local spectral peaks matter more than one continuous melody, and multi-pitch estimates show the overlapping pitch bands.",
+      "mcuId": "mcu3",
+      "mcu": "African choral",
+      "metadata": {
+        "collection": "Les Voix du Monde",
+        "performers": "Placeholder — performers to be documented",
+        "recording": "Placeholder — recording date, place and context to be documented",
+        "language": "Placeholder — language or variety to be documented",
+        "rightsHolder": "Placeholder — rights holder to be documented",
+        "license": "Placeholder — licence status to be documented",
+        "citationNote": "Placeholder — citation and reuse details to be documented"
+      },
       "albumStart": 10704,
       "albumEnd": 10784,
       "duration": 80.02,
       "audio": "/audio/choeur-imitant-les-trompes.mp3",
+      "note": "Hocketed imitation of trumpets; shared pulse and local spectral peaks matter more than one continuous melody, and multi-pitch estimates show the overlapping pitch bands.",
       "data": "/data/choeur-imitant-les-trompes.json",
       "summary": {
         "bpm": 117.5,
@@ -215,8 +192,415 @@
         "tonalConfidence": 0.34,
         "pitchMeanVoices": 1.86,
         "pitchMultiFraction": 0.86,
-        "hnrMedian": 4.5
+        "hnrMedian": null
       }
+    },
+    {
+      "id": "noites-cariocas",
+      "num": 4,
+      "title": "Noites Cariocas",
+      "region": "Brazil",
+      "mcuId": "mcu4",
+      "mcu": "Brazilian",
+      "metadata": {
+        "collection": "Audiovisual recordings",
+        "performers": "Placeholder — performers to be documented",
+        "recording": "Placeholder — recording date, place and context to be documented",
+        "language": "Placeholder — language or variety to be documented",
+        "rightsHolder": "Placeholder — rights holder to be documented",
+        "license": "Placeholder — licence status to be documented",
+        "citationNote": "Placeholder — citation and reuse details to be documented"
+      },
+      "albumStart": 0,
+      "albumEnd": 394,
+      "duration": 393.02,
+      "audio": "/audio/noites-cariocas.mp3",
+      "sourceUrl": "https://www.youtube.com/watch?v=KI5fnncDn28",
+      "video": {
+        "provider": "youtube",
+        "videoId": "KI5fnncDn28",
+        "annotations": [
+          {
+            "id": "noites-cariocas-ann-1",
+            "start": 16,
+            "end": 24,
+            "label": "Placeholder annotation 1",
+            "body": "Placeholder manual note for the passage around 0:16."
+          },
+          {
+            "id": "noites-cariocas-ann-2",
+            "start": 49,
+            "end": 57,
+            "label": "Placeholder annotation 2",
+            "body": "Placeholder manual note for the passage around 0:49."
+          },
+          {
+            "id": "noites-cariocas-ann-3",
+            "start": 82,
+            "end": 90,
+            "label": "Placeholder annotation 3",
+            "body": "Placeholder manual note for the passage around 1:22."
+          },
+          {
+            "id": "noites-cariocas-ann-4",
+            "start": 115,
+            "end": 123,
+            "label": "Placeholder annotation 4",
+            "body": "Placeholder manual note for the passage around 1:55."
+          },
+          {
+            "id": "noites-cariocas-ann-5",
+            "start": 148,
+            "end": 156,
+            "label": "Placeholder annotation 5",
+            "body": "Placeholder manual note for the passage around 2:28."
+          },
+          {
+            "id": "noites-cariocas-ann-6",
+            "start": 181,
+            "end": 189,
+            "label": "Placeholder annotation 6",
+            "body": "Placeholder manual note for the passage around 3:01."
+          },
+          {
+            "id": "noites-cariocas-ann-7",
+            "start": 213,
+            "end": 221,
+            "label": "Placeholder annotation 7",
+            "body": "Placeholder manual note for the passage around 3:33."
+          },
+          {
+            "id": "noites-cariocas-ann-8",
+            "start": 246,
+            "end": 254,
+            "label": "Placeholder annotation 8",
+            "body": "Placeholder manual note for the passage around 4:06."
+          },
+          {
+            "id": "noites-cariocas-ann-9",
+            "start": 279,
+            "end": 287,
+            "label": "Placeholder annotation 9",
+            "body": "Placeholder manual note for the passage around 4:39."
+          },
+          {
+            "id": "noites-cariocas-ann-10",
+            "start": 312,
+            "end": 320,
+            "label": "Placeholder annotation 10",
+            "body": "Placeholder manual note for the passage around 5:12."
+          },
+          {
+            "id": "noites-cariocas-ann-11",
+            "start": 345,
+            "end": 353,
+            "label": "Placeholder annotation 11",
+            "body": "Placeholder manual note for the passage around 5:45."
+          },
+          {
+            "id": "noites-cariocas-ann-12",
+            "start": 378,
+            "end": 386,
+            "label": "Placeholder annotation 12",
+            "body": "Placeholder manual note for the passage around 6:18."
+          }
+        ]
+      },
+      "note": "Choro by Jacob do Bandolim, performed at the Centrum Choro Workshop; selected for MCU4 Brazilian.",
+      "data": "/data/noites-cariocas.json",
+      "summary": {
+        "bpm": 107.7,
+        "beatConfidence": 0.72,
+        "centerName": "G",
+        "tonalConfidence": 0.52,
+        "pitchMeanVoices": 1.75,
+        "pitchMultiFraction": 0.76,
+        "hnrMedian": null
+      }
+    },
+    {
+      "id": "shopping-zwiefacher",
+      "num": 5,
+      "title": "Shopping Zwiefacher",
+      "region": "Bavaria, Germany",
+      "mcuId": "mcu5",
+      "mcu": "German regional",
+      "metadata": {
+        "collection": "Audiovisual recordings",
+        "performers": "Placeholder — performers to be documented",
+        "recording": "Placeholder — recording date, place and context to be documented",
+        "language": "Placeholder — language or variety to be documented",
+        "rightsHolder": "Placeholder — rights holder to be documented",
+        "license": "Placeholder — licence status to be documented",
+        "citationNote": "Placeholder — citation and reuse details to be documented"
+      },
+      "albumStart": 0,
+      "albumEnd": 210,
+      "duration": 209.51,
+      "audio": "/audio/shopping-zwiefacher.mp3",
+      "sourceUrl": "https://www.youtube.com/watch?v=bycITRbuX7U",
+      "video": {
+        "provider": "youtube",
+        "videoId": "bycITRbuX7U",
+        "annotations": [
+          {
+            "id": "shopping-zwiefacher-ann-1",
+            "start": 9,
+            "end": 17,
+            "label": "Placeholder annotation 1",
+            "body": "Placeholder manual note for the passage around 0:09."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-2",
+            "start": 26,
+            "end": 34,
+            "label": "Placeholder annotation 2",
+            "body": "Placeholder manual note for the passage around 0:26."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-3",
+            "start": 44,
+            "end": 52,
+            "label": "Placeholder annotation 3",
+            "body": "Placeholder manual note for the passage around 0:44."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-4",
+            "start": 61,
+            "end": 69,
+            "label": "Placeholder annotation 4",
+            "body": "Placeholder manual note for the passage around 1:01."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-5",
+            "start": 79,
+            "end": 87,
+            "label": "Placeholder annotation 5",
+            "body": "Placeholder manual note for the passage around 1:19."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-6",
+            "start": 96,
+            "end": 104,
+            "label": "Placeholder annotation 6",
+            "body": "Placeholder manual note for the passage around 1:36."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-7",
+            "start": 114,
+            "end": 122,
+            "label": "Placeholder annotation 7",
+            "body": "Placeholder manual note for the passage around 1:54."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-8",
+            "start": 131,
+            "end": 139,
+            "label": "Placeholder annotation 8",
+            "body": "Placeholder manual note for the passage around 2:11."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-9",
+            "start": 149,
+            "end": 157,
+            "label": "Placeholder annotation 9",
+            "body": "Placeholder manual note for the passage around 2:29."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-10",
+            "start": 166,
+            "end": 174,
+            "label": "Placeholder annotation 10",
+            "body": "Placeholder manual note for the passage around 2:46."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-11",
+            "start": 184,
+            "end": 192,
+            "label": "Placeholder annotation 11",
+            "body": "Placeholder manual note for the passage around 3:04."
+          },
+          {
+            "id": "shopping-zwiefacher-ann-12",
+            "start": 201,
+            "end": 209,
+            "label": "Placeholder annotation 12",
+            "body": "Placeholder manual note for the passage around 3:21."
+          }
+        ]
+      },
+      "note": "Zwiefacher performed by Brettl-Spitzen (BR Heimat); traditional Bavarian dance selected for MCU5 German regional.",
+      "data": "/data/shopping-zwiefacher.json",
+      "summary": {
+        "bpm": 99.4,
+        "beatConfidence": 0.38,
+        "centerName": "D",
+        "tonalConfidence": 0.83,
+        "pitchMeanVoices": 1.77,
+        "pitchMultiFraction": 0.8,
+        "hnrMedian": null
+      }
+    },
+    {
+      "id": "el-hilwa-di",
+      "num": 6,
+      "title": "El Hilwa Di",
+      "region": "Arabic tradition",
+      "mcuId": "mcu6",
+      "mcu": "Arabic art music/tarab",
+      "metadata": {
+        "collection": "Audiovisual recordings",
+        "performers": "Placeholder — performers to be documented",
+        "recording": "Placeholder — recording date, place and context to be documented",
+        "language": "Placeholder — language or variety to be documented",
+        "rightsHolder": "Placeholder — rights holder to be documented",
+        "license": "Placeholder — licence status to be documented",
+        "citationNote": "Placeholder — citation and reuse details to be documented"
+      },
+      "albumStart": 5,
+      "albumEnd": 255,
+      "duration": 250.01,
+      "audio": "/audio/el-hilwa-di.mp3",
+      "sourceUrl": "https://www.youtube.com/watch?v=xtzz7hsm3Gk",
+      "video": {
+        "provider": "youtube",
+        "videoId": "xtzz7hsm3Gk",
+        "annotations": [
+          {
+            "id": "el-hilwa-ann-1",
+            "start": 8,
+            "end": 15,
+            "label": "Placeholder annotation 1",
+            "body": "Placeholder manual note for the passage around 0:08."
+          },
+          {
+            "id": "el-hilwa-ann-2",
+            "start": 23,
+            "end": 31,
+            "label": "Placeholder annotation 2",
+            "body": "Placeholder manual note for the passage around 0:23."
+          },
+          {
+            "id": "el-hilwa-ann-3",
+            "start": 42,
+            "end": 49,
+            "label": "Placeholder annotation 3",
+            "body": "Placeholder manual note for the passage around 0:42."
+          },
+          {
+            "id": "el-hilwa-ann-4",
+            "start": 61,
+            "end": 71,
+            "label": "Placeholder annotation 4",
+            "body": "Placeholder manual note for the passage around 1:01."
+          },
+          {
+            "id": "el-hilwa-ann-5",
+            "start": 79,
+            "end": 87,
+            "label": "Placeholder annotation 5",
+            "body": "Placeholder manual note for the passage around 1:19."
+          },
+          {
+            "id": "el-hilwa-ann-6",
+            "start": 97,
+            "end": 105,
+            "label": "Placeholder annotation 6",
+            "body": "Placeholder manual note for the passage around 1:37."
+          },
+          {
+            "id": "el-hilwa-ann-7",
+            "start": 121,
+            "end": 131,
+            "label": "Placeholder annotation 7",
+            "body": "Placeholder manual note for the passage around 2:01."
+          },
+          {
+            "id": "el-hilwa-ann-8",
+            "start": 141,
+            "end": 153,
+            "label": "Placeholder annotation 8",
+            "body": "Placeholder manual note for the passage around 2:21."
+          },
+          {
+            "id": "el-hilwa-ann-9",
+            "start": 166,
+            "end": 174,
+            "label": "Placeholder annotation 9",
+            "body": "Placeholder manual note for the passage around 2:46."
+          },
+          {
+            "id": "el-hilwa-ann-10",
+            "start": 184,
+            "end": 192,
+            "label": "Placeholder annotation 10",
+            "body": "Placeholder manual note for the passage around 3:04."
+          },
+          {
+            "id": "el-hilwa-ann-11",
+            "start": 208,
+            "end": 217,
+            "label": "Placeholder annotation 11",
+            "body": "Placeholder manual note for the passage around 3:28."
+          },
+          {
+            "id": "el-hilwa-ann-12",
+            "start": 226,
+            "end": 237,
+            "label": "Placeholder annotation 12",
+            "body": "Placeholder manual note for the passage around 3:46."
+          }
+        ]
+      },
+      "note": "Traditional tarab version of a famous arabic song.",
+      "data": "/data/el-hilwa-di.json",
+      "summary": {
+        "bpm": 103.4,
+        "beatConfidence": 0.2,
+        "centerName": "D",
+        "tonalConfidence": 0.56,
+        "pitchMeanVoices": 1.64,
+        "pitchMultiFraction": 0.65,
+        "hnrMedian": null
+      }
+    }
+  ],
+  "mcus": [
+    {
+      "id": "mcu1",
+      "number": 1,
+      "name": "Turkish",
+      "description": "Placeholder MCU description pending curation."
+    },
+    {
+      "id": "mcu2",
+      "number": 2,
+      "name": "Andean (Southern Cone)",
+      "description": "Placeholder MCU description pending curation."
+    },
+    {
+      "id": "mcu3",
+      "number": 3,
+      "name": "African choral",
+      "description": "Placeholder MCU description pending curation."
+    },
+    {
+      "id": "mcu4",
+      "number": 4,
+      "name": "Brazilian",
+      "description": "Placeholder MCU description pending curation."
+    },
+    {
+      "id": "mcu5",
+      "number": 5,
+      "name": "German regional",
+      "description": "Placeholder MCU description pending curation."
+    },
+    {
+      "id": "mcu6",
+      "number": 6,
+      "name": "Arabic art music/tarab",
+      "description": "Placeholder MCU description pending curation."
     }
   ]
 }

@@ -1,0 +1,8 @@
+[
+  {"id": "mcu1", "number": 1, "name": "Turkish", "description": "Placeholder MCU description pending curation."},
+  {"id": "mcu2", "number": 2, "name": "Andean (Southern Cone)", "description": "Placeholder MCU description pending curation."},
+  {"id": "mcu3", "number": 3, "name": "African choral", "description": "Placeholder MCU description pending curation."},
+  {"id": "mcu4", "number": 4, "name": "Brazilian", "description": "Placeholder MCU description pending curation."},
+  {"id": "mcu5", "number": 5, "name": "German regional", "description": "Placeholder MCU description pending curation."},
+  {"id": "mcu6", "number": 6, "name": "Arabic art music/tarab", "description": "Placeholder MCU description pending curation."}
+]

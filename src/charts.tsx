@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type {
   BeatData,
-  FormantData,
   PitchData,
   QualityData,
   SsmData,
@@ -9,20 +8,20 @@ import type {
 } from './types';
 
 export const COLORS = {
-  paper: '#f3eee3',
-  card: '#fbf9f3',
-  ink: '#202a29',
-  muted: '#706c62',
-  faint: '#a7a091',
-  rule: '#d8d1c1',
-  teal: '#2f6f6a',
-  tealLight: '#7ea7a1',
-  ochre: '#b4742b',
-  ochreLight: '#d9b27a',
-  rust: '#9f4a36',
-  indigo: '#3f4e78',
-  indigoLight: '#8d9dbf',
-  green: '#647b4f',
+  paper: '#f6f4ee',
+  card: '#ffffff',
+  ink: '#142220',
+  muted: '#5e6862',
+  faint: '#8e958e',
+  rule: '#e3ded4',
+  teal: '#1c7a71',
+  tealLight: '#82bbb4',
+  ochre: '#c97a2b',
+  ochreLight: '#e5b88c',
+  rust: '#c05c46',
+  indigo: '#565aa8',
+  indigoLight: '#a0a4d4',
+  green: '#5e8a5e',
 };
 
 const SANS = '"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif';
@@ -67,6 +66,8 @@ export interface TimeView {
 export interface TimeMarker {
   time: number;
   label: string;
+  title?: string;
+  variant?: 'ab' | 'annotation';
 }
 
 export interface ChartInteraction {
@@ -468,15 +469,25 @@ export function PlotSurface({
       <canvas ref={canvasRef} role="img" aria-label={ariaLabel} />
       {selectionNode}
       {dragNode}
-      {visibleMarkers.map((m) => (
-        <div
-          key={m.label}
-          className={`chart-marker marker-${m.label.toLowerCase()}`}
-          style={{ left: timeToX(m.time), top: margin.top, height: boxH }}
-        >
-          <span>{m.label}</span>
-        </div>
-      ))}
+      {visibleMarkers.map((m) => {
+        const isAnnotation = m.variant === 'annotation';
+        return (
+          <div
+            key={`${m.label}-${m.time}`}
+            className={`chart-marker ${isAnnotation ? 'annotation' : `marker-${m.label.toLowerCase()}`}`}
+            style={{ left: timeToX(m.time), top: margin.top, height: boxH }}
+          >
+            {isAnnotation ? (
+              <>
+                <i className="marker-dot" aria-hidden="true" />
+                <span className="marker-tip">{m.title ?? m.label}</span>
+              </>
+            ) : (
+              <span>{m.label}</span>
+            )}
+          </div>
+        );
+      })}
       {cursorVisible && (
         <>
           <div
@@ -1294,501 +1305,6 @@ export function NoveltyChart({
   );
 }
 
-export function FormantScatter({
-  formants,
-  duration,
-  currentTime,
-  onSeek,
-  interaction,
-}: {
-  formants: FormantData;
-  duration: number;
-  currentTime: number;
-  onSeek: (t: number) => void;
-  interaction: ChartInteraction;
-}) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [width, setWidth] = useState(420);
-  const [fontsReady, setFontsReady] = useState(false);
-  const [hover, setHover] = useState<{ index: number; x: number; y: number } | null>(null);
-  const height = 300;
-  const margin: Margin = { left: 48, right: 14, top: 14, bottom: 34 };
-
-  useEffect(() => {
-    let mounted = true;
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (mounted) setFontsReady(true);
-      });
-    }
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const update = () => {
-      const w = el.clientWidth;
-      if (w > 0) setWidth(w);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const pts = formants.points;
-  const layout = (() => {
-    const box = plotBox(width, height, margin);
-    if (!pts.length) return { box, f1Min: 0, f1Max: 1, f2Min: 0, f2Max: 1 };
-    const f1Min = Math.max(150, Math.min(...pts.map((p) => p[1])) * 0.9);
-    const f1Max = Math.max(900, Math.max(...pts.map((p) => p[1])) * 1.05);
-    const f2Min = Math.max(450, Math.min(...pts.map((p) => p[2])) * 0.9);
-    const f2Max = Math.max(2600, Math.max(...pts.map((p) => p[2])) * 1.05);
-    return { box, f1Min, f1Max, f2Min, f2Max };
-  })();
-  const { box, f1Min, f1Max, f2Min, f2Max } = layout;
-  const xFor = (f2: number) => box.x + (1 - (f2 - f2Min) / (f2Max - f2Min || 1)) * box.w;
-  const yFor = (f1: number) => box.y + ((f1 - f1Min) / (f1Max - f1Min || 1)) * box.h;
-
-  const view = interaction.view;
-  const selection = interaction.selection;
-  const zoomed = view.start > 0.001 || view.end < duration - 0.001;
-  const inView = (t: number) => !zoomed || (t >= view.start && t <= view.end);
-  const classify = (t: number) => {
-    const inSel = selection ? t >= selection.start && t <= selection.end : true;
-    if (selection) {
-      if (inSel && inView(t)) return { alpha: 0.9, radius: 1.95, active: true };
-      return { alpha: 0.1, radius: 1.2, active: false };
-    }
-    if (zoomed) {
-      if (inView(t)) return { alpha: 0.64, radius: 1.55, active: true };
-      return { alpha: 0.1, radius: 1.2, active: false };
-    }
-    return { alpha: 0.42, radius: 1.45, active: true };
-  };
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(width * dpr));
-    canvas.height = Math.max(1, Math.round(height * dpr));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const b = plotBox(width, height, margin);
-    const allPts = formants.points;
-    if (!allPts.length) {
-      ctx.save();
-      setFont(ctx, 12, SANS);
-      ctx.fillStyle = COLORS.muted;
-      ctx.textAlign = 'center';
-      ctx.fillText('No reliable formant estimates for this track', width / 2, height / 2);
-      ctx.restore();
-      return;
-    }
-    const xOf = (f2: number) => b.x + (1 - (f2 - f2Min) / (f2Max - f2Min || 1)) * b.w;
-    const yOf = (f1: number) => b.y + ((f1 - f1Min) / (f1Max - f1Min || 1)) * b.h;
-
-    // grid + axes
-    ctx.save();
-    setFont(ctx, 9, MONO);
-    ctx.fillStyle = COLORS.muted;
-    ctx.strokeStyle = 'rgba(112,108,98,0.16)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const y = b.y + (i / 4) * b.h;
-      ctx.beginPath();
-      ctx.moveTo(b.x, y + 0.5);
-      ctx.lineTo(b.x + b.w, y + 0.5);
-      ctx.stroke();
-      const val = f1Min + (1 - i / 4) * (f1Max - f1Min);
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`${Math.round(val)}`, b.x - 7, y);
-      const x = b.x + (i / 4) * b.w;
-      ctx.beginPath();
-      ctx.moveTo(x + 0.5, b.y);
-      ctx.lineTo(x + 0.5, b.y + b.h);
-      ctx.stroke();
-      const f2val = f2Min + (1 - i / 4) * (f2Max - f2Min);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(`${Math.round(f2val)}`, x, b.y + b.h + 6);
-    }
-    setFont(ctx, 10, SANS);
-    ctx.fillStyle = COLORS.muted;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('F2 (Hz) — front ← → back', b.x + b.w / 2, b.y + b.h + 25);
-    ctx.save();
-    ctx.translate(13, b.y + b.h / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('F1 (Hz) — closed ↑ open ↓', 0, 0);
-    ctx.restore();
-    ctx.restore();
-
-    // points coloured by time (global gradient), with view/selection emphasis
-    const tMin = allPts[0][0];
-    const tMax = allPts[allPts.length - 1][0] || 1;
-    allPts.forEach(([t, f1, f2]) => {
-      if (f1 < f1Min || f1 > f1Max || f2 < f2Min || f2 > f2Max) return;
-      const cls = classify(t);
-      if (cls.alpha < 0.05) return;
-      const frac = (t - tMin) / Math.max(0.001, tMax - tMin);
-      const color =
-        frac < 0.5
-          ? mapColor([[0, [47, 111, 106]], [1, [180, 116, 43]]], frac * 2)
-          : mapColor([[0, [180, 116, 43]], [1, [159, 74, 54]]], (frac - 0.5) * 2);
-      ctx.fillStyle = `rgba(${color[0]},${color[1]},${color[2]},${cls.alpha})`;
-      ctx.beginPath();
-      ctx.arc(xOf(f2), yOf(f1), cls.radius, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // median crosshair
-    if (formants.f1Median != null && formants.f2Median != null) {
-      const mx = xOf(formants.f2Median);
-      const my = yOf(formants.f1Median);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(32,42,41,0.5)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(mx, b.y);
-      ctx.lineTo(mx, b.y + b.h);
-      ctx.moveTo(b.x, my);
-      ctx.lineTo(b.x + b.w, my);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // hover crosshair + highlighted point
-    if (hover && allPts[hover.index]) {
-      const p = allPts[hover.index];
-      const hx = xOf(p[2]);
-      const hy = yOf(p[1]);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(32,42,41,0.32)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(hx, b.y);
-      ctx.lineTo(hx, b.y + b.h);
-      ctx.moveTo(b.x, hy);
-      ctx.lineTo(b.x + b.w, hy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(251,249,243,0.95)';
-      ctx.beginPath();
-      ctx.arc(hx, hy, 5.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = COLORS.ink;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(hx, hy, 5.2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = COLORS.ochre;
-      ctx.beginPath();
-      ctx.arc(hx, hy, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // time-color legend
-    const grad = ctx.createLinearGradient(b.x + b.w - 100, 0, b.x + b.w, 0);
-    grad.addColorStop(0, 'rgb(47,111,106)');
-    grad.addColorStop(0.5, 'rgb(180,116,43)');
-    grad.addColorStop(1, 'rgb(159,74,54)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(b.x + b.w - 100, 2, 100, 3);
-    ctx.save();
-    setFont(ctx, 8.5, MONO);
-    ctx.fillStyle = COLORS.muted;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText('start', b.x + b.w - 100, 7);
-    ctx.textAlign = 'right';
-    ctx.fillText('end', b.x + b.w, 7);
-    ctx.restore();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, fontsReady, formants, duration, view.start, view.end, selection?.start, selection?.end, hover, f1Min, f1Max, f2Min, f2Max]);
-
-  const nearestPoint = (mx: number, my: number): { index: number; dist: number } | null => {
-    if (!pts.length) return null;
-    const b = box;
-    let best = -1;
-    let bestDist = 18;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      const cls = classify(p[0]);
-      if (!cls.active) continue;
-      const px = b.x + (1 - (p[2] - f2Min) / (f2Max - f2Min || 1)) * b.w;
-      const py = b.y + ((p[1] - f1Min) / (f1Max - f1Min || 1)) * b.h;
-      const d = Math.hypot(px - mx, py - my);
-      if (d < bestDist) {
-        bestDist = d;
-        best = i;
-      }
-    }
-    if (best < 0) return null;
-    return { index: best, dist: bestDist };
-  };
-
-  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const hit = nearestPoint(mx, my);
-    if (!hit) {
-      if (hover) setHover(null);
-      return;
-    }
-    const p = pts[hit.index];
-    setHover({ index: hit.index, x: xFor(p[2]), y: yFor(p[1]) });
-  };
-
-  const handleLeave = () => setHover(null);
-
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const hit = nearestPoint(mx, my);
-    if (hit) onSeek(pts[hit.index][0]);
-  };
-
-  // playback marker: nearest formant frame to the current audio time
-  let currentPoint: { x: number; y: number; time: number } | null = null;
-  if (pts.length && inView(currentTime)) {
-    let best = -1;
-    let bestD = Math.max(0.55, duration * 0.025);
-    for (let i = 0; i < pts.length; i++) {
-      const d = Math.abs(pts[i][0] - currentTime);
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
-    }
-    if (best >= 0) {
-      const p = pts[best];
-      currentPoint = { x: xFor(p[2]), y: yFor(p[1]), time: p[0] };
-    }
-  }
-
-  const hovered = hover ? pts[hover.index] : null;
-
-  return (
-    <div
-      ref={wrapRef}
-      className="plot-surface formant-scatter interactive"
-      style={{ height }}
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-      onClick={handleClick}
-      role="application"
-      aria-label="Interactive vowel-space scatter: hover a point to read time and formants, click to seek"
-    >
-      <canvas ref={canvasRef} style={{ display: 'block' }} />
-      {currentPoint && (
-        <div
-          className="formant-current"
-          style={{ left: currentPoint.x, top: currentPoint.y }}
-          aria-hidden="true"
-        />
-      )}
-      {hover && hovered && (
-        <div
-          className="hover-tip"
-          style={{ left: clamp(hover.x, 74, width - 74), top: Math.max(hover.y, margin.top + 28) }}
-        >
-          {formatTimePrecise(hovered[0])} · F1 {Math.round(hovered[1])} · F2 {Math.round(hovered[2])} Hz · click to seek
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function FormantTrack({
-  formants,
-  duration,
-  currentTime,
-  onSeek,
-  interaction,
-}: {
-  formants: FormantData;
-  duration: number;
-  currentTime: number;
-  onSeek: (t: number) => void;
-  interaction: ChartInteraction;
-}) {
-  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, m: Margin, view: TimeView) => {
-    const box = plotBox(w, h, m);
-    const pts = formants.points;
-    if (!pts.length) {
-      drawTimeAxis(ctx, box, view);
-      return;
-    }
-    const span = view.end - view.start;
-    const gap = 16;
-    const bandH = (box.h - gap) / 2;
-    const bands = [
-      {
-        key: 'F1',
-        idx: 1 as const,
-        lo: 150,
-        hi: 1300,
-        color: COLORS.teal,
-        ticks: [400, 700, 1000, 1300],
-        y: box.y,
-      },
-      {
-        key: 'F2',
-        idx: 2 as const,
-        lo: 400,
-        hi: 3400,
-        color: COLORS.ochre,
-        ticks: [800, 1600, 2400, 3200],
-        y: box.y + bandH + gap,
-      },
-    ];
-    const visiblePts = pts.filter((p) => p[0] >= view.start - 0.2 && p[0] <= view.end + 0.2);
-    const nBins = Math.max(120, Math.min(260, Math.round(span * 1.6)));
-    for (const band of bands) {
-      ctx.save();
-      setFont(ctx, 9, MONO);
-      ctx.strokeStyle = 'rgba(112,108,98,0.16)';
-      ctx.lineWidth = 1;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      for (const tick of band.ticks) {
-        const y = band.y + bandH - ((tick - band.lo) / (band.hi - band.lo)) * bandH;
-        ctx.beginPath();
-        ctx.moveTo(box.x, y + 0.5);
-        ctx.lineTo(box.x + box.w, y + 0.5);
-        ctx.stroke();
-        ctx.fillStyle = COLORS.muted;
-        ctx.fillText(String(tick), box.x - 7, y);
-      }
-      ctx.strokeStyle = 'rgba(112,108,98,0.34)';
-      ctx.beginPath();
-      ctx.moveTo(box.x, band.y + bandH + 0.5);
-      ctx.lineTo(box.x + box.w, band.y + bandH + 0.5);
-      ctx.stroke();
-      setFont(ctx, 9, MONO, '500');
-      ctx.fillStyle = band.color;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(`${band.key} (Hz)`, box.x + 4, band.y + 3);
-      ctx.restore();
-
-      const buckets: number[][] = Array.from({ length: nBins }, () => []);
-      for (const p of visiblePts) {
-        const t = clamp(p[0], view.start, view.end - 1e-6);
-        const v = band.idx === 1 ? p[1] : p[2];
-        if (v < band.lo || v > band.hi) continue;
-        const b = Math.max(0, Math.min(nBins - 1, Math.floor(((t - view.start) / span) * nBins)));
-        buckets[b].push(v);
-      }
-      const series: (number | null)[] = buckets.map((vals) => {
-        if (!vals.length) return null;
-        vals.sort((a, b) => a - b);
-        return vals[Math.floor(vals.length / 2)];
-      });
-      const smoothed: (number | null)[] = series.map((v, i) => {
-        const neigh = [series[i - 1], v, series[i + 1]].filter((x): x is number => x != null);
-        if (v == null || neigh.length < 2) return v;
-        neigh.sort((a, b) => a - b);
-        return neigh[Math.floor(neigh.length / 2)];
-      });
-
-      ctx.save();
-      ctx.strokeStyle = band.color;
-      ctx.lineWidth = 1.55;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.rect(box.x, band.y, box.w, bandH);
-      ctx.clip();
-      let prevIdx: number | null = null;
-      let prevX = 0;
-      let prevY = 0;
-      let pathOpen = false;
-      for (let i = 0; i < smoothed.length; i++) {
-        const v = smoothed[i];
-        if (v == null) {
-          if (pathOpen) {
-            ctx.stroke();
-            pathOpen = false;
-          }
-          prevIdx = null;
-          continue;
-        }
-        const x = box.x + ((i + 0.5) / nBins) * box.w;
-        const y = band.y + bandH - ((v - band.lo) / (band.hi - band.lo)) * bandH;
-        if (prevIdx != null && i - prevIdx <= 2) {
-          if (!pathOpen) {
-            ctx.beginPath();
-            ctx.moveTo(prevX, prevY);
-            pathOpen = true;
-          }
-          ctx.lineTo(x, y);
-        } else {
-          if (pathOpen) {
-            ctx.stroke();
-            pathOpen = false;
-          }
-        }
-        prevIdx = i;
-        prevX = x;
-        prevY = y;
-      }
-      if (pathOpen) ctx.stroke();
-      ctx.restore();
-    }
-    drawTimeAxis(ctx, box, view, { grid: false });
-  };
-
-  const hover = (t: number) => {
-    const pts = formants.points;
-    if (!pts.length) return formatTimePrecise(t);
-    let best = pts[0];
-    let bd = Math.abs(pts[0][0] - t);
-    for (const p of pts) {
-      const d = Math.abs(p[0] - t);
-      if (d < bd) {
-        bd = d;
-        best = p;
-      }
-    }
-    if (bd > 1.2) return `${formatTimePrecise(t)} · no stable formants`;
-    return `${formatTimePrecise(best[0])} · F1 ${Math.round(best[1])} · F2 ${Math.round(best[2])} Hz`;
-  };
-  return (
-    <PlotSurface
-      height={300}
-      duration={duration}
-      draw={draw}
-      deps={[formants, duration]}
-      currentTime={currentTime}
-      onSeek={onSeek}
-      onSelectRange={interaction.onSelectRange}
-      view={interaction.view}
-      selection={interaction.selection}
-      markers={interaction.markers}
-      ariaLabel="Formant trajectories: F1 and F2 frequencies over time"
-      hoverText={hover}
-    />
-  );
-}
-
 export function QualityChart({
   quality,
   duration,
@@ -2100,15 +1616,25 @@ export function PlayerWaveform({
       )}
       {selection && <div className="player-selection" style={bandStyle(selection)} />}
       {dragRange && <div className="player-selection dragging" style={bandStyle(dragRange)} />}
-      {markers?.map((m) => (
-        <div
-          key={m.label}
-          className={`player-marker marker-${m.label.toLowerCase()}`}
-          style={{ left: `${(m.time / duration) * 100}%` }}
-        >
-          <span>{m.label}</span>
-        </div>
-      ))}
+      {markers?.map((m) => {
+        const isAnnotation = m.variant === 'annotation';
+        return (
+          <div
+            key={`${m.label}-${m.time}`}
+            className={`player-marker ${isAnnotation ? 'annotation' : `marker-${m.label.toLowerCase()}`}`}
+            style={{ left: `${(m.time / duration) * 100}%` }}
+          >
+            {isAnnotation ? (
+              <>
+                <i className="marker-dot" aria-hidden="true" />
+                <span className="marker-tip">{m.title ?? m.label}</span>
+              </>
+            ) : (
+              <span>{m.label}</span>
+            )}
+          </div>
+        );
+      })}
       {hoverT != null && (
         <div
           className="hover-tip player-tip"

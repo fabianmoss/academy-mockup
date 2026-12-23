@@ -1,15 +1,51 @@
 export type NoteName = string;
 
+export interface VideoAnnotation {
+  id: string;
+  start: number;
+  end?: number;
+  label: string;
+  body: string;
+}
+
+export interface TrackVideo {
+  provider: 'youtube';
+  videoId: string;
+  annotations: VideoAnnotation[];
+}
+
+export interface ItemMetadata {
+  collection: string;
+  performers: string;
+  recording: string;
+  language: string;
+  rightsHolder: string;
+  license: string;
+  citationNote: string;
+}
+
+export interface McuDefinition {
+  id: string;
+  number: number;
+  name: string;
+  description?: string;
+}
+
 export interface TrackSummary {
   id: string;
   num: number;
   title: string;
   region: string;
   note?: string;
+  mcuId?: string;
+  mcu?: string;
+  metadata?: ItemMetadata;
   albumStart: number;
   albumEnd: number;
   duration: number;
   audio: string;
+  sourceUrl?: string;
+  video?: TrackVideo;
   data: string;
   summary: {
     bpm: number;
@@ -34,6 +70,7 @@ export interface AlbumMeta {
 export interface IndexData {
   album: AlbumMeta;
   tracks: TrackSummary[];
+  mcus?: McuDefinition[];
 }
 
 export interface AlbumEntry {
@@ -108,20 +145,6 @@ export interface SsmData {
   novelty: number[];
 }
 
-export interface FormantData {
-  points: [number, number, number][];
-  f1Min: number | null;
-  f1Max: number | null;
-  f2Min: number | null;
-  f2Max: number | null;
-  f1Median: number | null;
-  f2Median: number | null;
-  f1Mad: number | null;
-  f2Mad: number | null;
-  validFrames: number;
-  totalFrames: number;
-  reliableFraction: number;
-}
 
 export interface QualityData {
   times: number[];
@@ -140,15 +163,19 @@ export interface TrackData {
   title: string;
   region: string;
   note?: string;
+  mcuId?: string;
+  mcu?: string;
+  metadata?: ItemMetadata;
   albumStart: number;
   albumEnd: number;
   duration: number;
   audio: string;
+  sourceUrl?: string;
+  video?: TrackVideo;
   waveform: number[];
   beat: BeatData;
   pitch: PitchData;
   tonal: TonalData;
   ssm: SsmData;
-  formants: FormantData;
   quality: QualityData;
 }

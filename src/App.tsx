@@ -1,45 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   BeatChart,
   ChromaHeatmap,
-  FormantScatter,
-  FormantTrack,
   NOTE_NAMES,
   MultiPitchChart,
   PitchClassRose,
-  PlayerWaveform,
   QualityChart,
   SsmChart,
   NoveltyChart,
   formatTime,
   formatTimePrecise,
-  formatTimeRange,
 } from './charts';
 import type { ChartInteraction, TimeMarker, TimeView } from './charts';
-import type { AlbumData, IndexData, TrackData } from './types';
+import type { IndexData, TrackData } from './types';
+import { assetUrl, clamp, median } from './utils';
+import { loadYouTubeApi } from './youtube';
+import type { YouTubePlayer } from './youtube';
+import { AnnotationBrowser } from './components/AnnotationBrowser';
+import { Colophon } from './components/Colophon';
+import { Figure, FigureTabs } from './components/FigurePanel';
+import type { BadgeTone, FigureTab } from './components/FigurePanel';
+import { ItemMetadataPanel } from './components/ItemMetadataPanel';
+import { MethodsDrawer } from './components/MethodsDrawer';
+import { PlayerDock } from './components/PlayerDock';
+import { RepositoryOverview } from './components/RepositoryOverview';
+import { TrackHeader } from './components/TrackHeader';
+import { TrackSidebar } from './components/TrackSidebar';
 
-type BadgeTone = 'good' | 'warn' | 'neutral';
-type DiagItem = { label: string; value: string; warn?: boolean };
 type ABPhase = 'A' | 'B' | 'done';
 
 function pct(v: number): string {
   return `${Math.round(v * 100)}%`;
-}
-
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
-}
-
-function assetUrl(path: string): string {
-  const base = import.meta.env.BASE_URL || '/';
-  return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
-}
-
-function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)];
 }
 
 function segmentAround(t: number, duration: number, windowSize = 4): TimeView {
@@ -97,7 +89,6 @@ function summarizeRegion(track: TrackData, range: TimeView) {
     }
   });
 
-  const fpts = track.formants.points.filter((pt) => pt[0] >= start && pt[0] <= end);
   return {
     span: end - start,
     mpMeanVoices: mpTotal ? mpFrames / mpTotal : 0,
@@ -105,127 +96,7 @@ function summarizeRegion(track: TrackData, range: TimeView) {
     topPc: NOTE_NAMES[topPc],
     medHnr: median(hnrs),
     medCentroid: median(centroids),
-    medF1: median(fpts.map((pt) => pt[1])),
-    medF2: median(fpts.map((pt) => pt[2])),
   };
-}
-
-function Figure({
-  number,
-  title,
-  badge,
-  tone = 'neutral',
-  caption,
-  method,
-  diagnostics,
-  children,
-}: {
-  number: number;
-  title: string;
-  badge?: string;
-  tone?: BadgeTone;
-  caption: ReactNode;
-  method: string;
-  diagnostics?: DiagItem[];
-  children: ReactNode;
-}) {
-  return (
-    <figure className="figure-card">
-      <figcaption>
-        <div className="fig-head">
-          <span className="fig-num">Figure {number}</span>
-          <h3 className="fig-title">{title}</h3>
-          {badge && <span className={`badge ${tone}`}>{badge}</span>}
-        </div>
-        <p className="fig-caption">{caption}</p>
-      </figcaption>
-      <div className="fig-body">{children}</div>
-      {diagnostics && diagnostics.length > 0 && (
-        <div className="diag-row" aria-label="Estimator diagnostics">
-          {diagnostics.map((d) => (
-            <span key={d.label} className={`diag-item ${d.warn ? 'warn' : ''}`}>
-              <span className="diag-label">{d.label}</span>
-              <span className="diag-value">{d.value}</span>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="fig-method">{method}</div>
-    </figure>
-  );
-}
-
-function TrackHeader({
-  track,
-  albumUrl,
-  selectedCount,
-}: {
-  track: TrackData;
-  albumUrl: string;
-  selectedCount: number;
-}) {
-  const beatPct = Math.round(track.beat.confidence * 100);
-  const tonalPct = Math.round(track.tonal.confidence * 100);
-  return (
-    <header className="track-header">
-      <div className="track-kicker">
-        <span>
-          Plate {String(track.num).padStart(2, '0')} / {selectedCount} selected
-        </span>
-        <span className="track-region">{track.region}</span>
-      </div>
-      <h2>{track.title}</h2>
-      <div className="track-subline">
-        <span>
-          Album segment {formatTimeRange(track.albumStart, track.albumEnd)} · clip{' '}
-          {formatTime(track.duration)}
-        </span>
-        <a href={`${albumUrl}&t=${track.albumStart}s`} target="_blank" rel="noreferrer">
-          Source video at {formatTime(track.albumStart)} ↗
-        </a>
-      </div>
-      <dl className="stat-strip">
-        <div>
-          <dt>Tempo estimate</dt>
-          <dd>
-            {track.beat.bpm} <small>BPM</small>
-          </dd>
-          <span className="stat-note">pulse clarity {beatPct}%</span>
-        </div>
-        <div>
-          <dt>Pitch-class center</dt>
-          <dd>≈ {track.tonal.centerName}</dd>
-          <span className="stat-note">confidence {tonalPct}%</span>
-        </div>
-        <div>
-          <dt>Pitch candidates</dt>
-          <dd>
-            {track.pitch.meanVoices.toFixed(1)} <small>f0s / frame</small>
-          </dd>
-          <span className="stat-note">
-            {Math.round(track.pitch.multiVoiceFraction * 100)}% frames ≥ 2 · max{' '}
-            {track.pitch.maxVoices}
-          </span>
-        </div>
-        <div>
-          <dt>Voice quality</dt>
-          <dd>
-            {track.quality.hnrMedian == null ? '—' : track.quality.hnrMedian}{' '}
-            <small>dB HNR</small>
-          </dd>
-          <span className="stat-note">
-            centroid {Math.round(track.quality.centroidMedian)} Hz
-          </span>
-        </div>
-      </dl>
-      {track.note && (
-        <p className="track-note">
-          <span>Interpretive note</span>
-          {track.note}
-        </p>
-      )}
-    </header>
-  );
 }
 
 function LoadingNote({ label }: { label: string }) {
@@ -239,13 +110,13 @@ function LoadingNote({ label }: { label: string }) {
 
 export default function App() {
   const [index, setIndex] = useState<IndexData | null>(null);
-  const [album, setAlbum] = useState<AlbumData | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [track, setTrack] = useState<TrackData | null>(null);
   const [loadingTrack, setLoadingTrack] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
 
   // playback-linked analysis state
   const [selection, setSelection] = useState<TimeView | null>(null);
@@ -253,11 +124,19 @@ export default function App() {
   const [loopSelection, setLoopSelection] = useState(false);
   const [abMode, setAbMode] = useState<{ a: number; b: number; phase: ABPhase } | null>(null);
   const [abLoop, setAbLoop] = useState(false);
+  const [activeFigure, setActiveFigure] = useState(1);
+  const [view, setView] = useState<'overview' | 'item'>('overview');
+  const [methodsOpen, setMethodsOpen] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement>(null);
+  const videoMountRef = useRef<HTMLDivElement>(null);
+  const ytPlayerRef = useRef<YouTubePlayer | null>(null);
+  const ytReadyRef = useRef(false);
+  const trackRef = useRef<TrackData | null>(null);
   const cacheRef = useRef<Map<string, TrackData>>(new Map());
   const requestSeq = useRef(0);
   const abPhaseRef = useRef<ABPhase>('A');
+  trackRef.current = track;
 
   const playbackRef = useRef({
     loopSelection: false,
@@ -274,6 +153,62 @@ export default function App() {
     duration: track?.duration ?? 0,
   };
 
+  const readMediaTime = useCallback((): number | null => {
+    const tr = trackRef.current;
+    if (!tr) return null;
+    if (tr.video) {
+      const p = ytPlayerRef.current;
+      if (!p || !ytReadyRef.current) return null;
+      return clamp(p.getCurrentTime() - tr.albumStart, 0, tr.duration);
+    }
+    const a = audioRef.current;
+    return a ? a.currentTime : null;
+  }, []);
+
+  const writeMediaTime = useCallback((t: number, allowSeekAhead = true) => {
+    const tr = trackRef.current;
+    if (!tr) return;
+    const clamped = clamp(t, 0, tr.duration);
+    if (tr.video) {
+      const p = ytPlayerRef.current;
+      if (p && ytReadyRef.current) p.seekTo(tr.albumStart + clamped, allowSeekAhead);
+    } else {
+      const a = audioRef.current;
+      if (a) a.currentTime = clamped;
+    }
+    setCurrentTime(clamped);
+  }, []);
+
+  const playMedia = useCallback(() => {
+    const tr = trackRef.current;
+    if (!tr) return;
+    if (tr.video) {
+      const p = ytPlayerRef.current;
+      if (p && ytReadyRef.current) p.playVideo();
+    } else {
+      audioRef.current?.play().catch(() => setIsPlaying(false));
+    }
+  }, []);
+
+  const pauseMedia = useCallback(() => {
+    const tr = trackRef.current;
+    if (!tr) return;
+    if (tr.video) ytPlayerRef.current?.pauseVideo();
+    else audioRef.current?.pause();
+  }, []);
+
+  const mediaIsPaused = useCallback(() => {
+    const tr = trackRef.current;
+    if (!tr) return true;
+    if (tr.video) {
+      const p = ytPlayerRef.current;
+      if (!p || !ytReadyRef.current) return true;
+      return p.getPlayerState() !== 1;
+    }
+    const a = audioRef.current;
+    return a ? a.paused : true;
+  }, []);
+
   const resetWorkbench = useCallback(() => {
     setSelection(null);
     setViewRange(null);
@@ -283,25 +218,16 @@ export default function App() {
     abPhaseRef.current = 'A';
   }, []);
 
-  // Load index + full album list
+  // Load repository index
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetch(assetUrl('data/index.json')).then((r) => {
+    fetch(assetUrl('data/index.json'))
+      .then((r) => {
         if (!r.ok) throw new Error('Could not load index');
         return r.json() as Promise<IndexData>;
-      }),
-      fetch(assetUrl('data/album.json'))
-        .then((r) => (r.ok ? (r.json() as Promise<AlbumData>) : null))
-        .catch(() => null),
-    ])
-      .then(([idx, alb]) => {
-        if (cancelled) return;
-        setIndex(idx);
-        setAlbum(alb);
-        if (idx.tracks.length && !selectedId) {
-          void selectTrack(idx.tracks[0].id);
-        }
+      })
+      .then((idx) => {
+        if (!cancelled) setIndex(idx);
       })
       .catch((e) => {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load data');
@@ -316,7 +242,9 @@ export default function App() {
     async (id: string) => {
       const a = audioRef.current;
       if (a) a.pause();
+      ytPlayerRef.current?.pauseVideo();
       resetWorkbench();
+      setView('item');
       setSelectedId(id);
       setError(null);
       const cached = cacheRef.current.get(id);
@@ -350,11 +278,25 @@ export default function App() {
     [resetWorkbench]
   );
 
+  const showOverview = useCallback(() => {
+    audioRef.current?.pause();
+    ytPlayerRef.current?.pauseVideo();
+    resetWorkbench();
+    setView('overview');
+    setSelectedId(null);
+    setTrack(null);
+    setLoadingTrack(false);
+    setError(null);
+    setCurrentTime(0);
+    setIsPlaying(false);
+  }, [resetWorkbench]);
+
   // Attach audio source when track changes
   useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    if (!track) {
+    if (!track || track.video) {
+      a.pause();
       a.removeAttribute('src');
       a.load();
       setIsPlaying(false);
@@ -366,7 +308,81 @@ export default function App() {
     a.load();
     setCurrentTime(0);
     setIsPlaying(false);
-  }, [track?.id]);
+  }, [track?.id, track?.video]);
+
+  // Mount the embedded YouTube player for video items
+  useEffect(() => {
+    const currentTrack = track;
+    const video = currentTrack?.video;
+    setVideoReady(false);
+    ytReadyRef.current = false;
+    ytPlayerRef.current = null;
+    if (!currentTrack || !video || video.provider !== 'youtube') return;
+    const mount = videoMountRef.current;
+    if (!mount) return;
+    let cancelled = false;
+    let player: YouTubePlayer | null = null;
+
+    loadYouTubeApi()
+      .then((YT) => {
+        if (cancelled || !videoMountRef.current) return;
+        const host = document.createElement('div');
+        host.className = 'video-embed-host';
+        videoMountRef.current.appendChild(host);
+        player = new YT.Player(host, {
+          videoId: video.videoId,
+          width: '100%',
+          height: '100%',
+          playerVars: {
+            start: Math.floor(currentTrack.albumStart),
+            end: Math.ceil(currentTrack.albumEnd),
+            controls: 0,
+            disablekb: 1,
+            enablejsapi: 1,
+            fs: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: (event) => {
+              if (cancelled) return;
+              ytPlayerRef.current = event.target;
+              ytReadyRef.current = true;
+              setVideoReady(true);
+              event.target.seekTo(currentTrack.albumStart, true);
+              event.target.pauseVideo();
+            },
+            onStateChange: (event) => {
+              if (cancelled) return;
+              if (event.data === 1) {
+                setIsPlaying(true);
+              } else if (event.data === 2 || event.data === 0) {
+                setIsPlaying(false);
+                if (event.data === 0) setCurrentTime(currentTrack.duration);
+              }
+            },
+          },
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setError('Could not load the embedded YouTube video player');
+      });
+
+    return () => {
+      cancelled = true;
+      ytReadyRef.current = false;
+      ytPlayerRef.current = null;
+      try {
+        player?.destroy();
+      } catch {
+        // ignore teardown errors from the IFrame API
+      }
+      if (videoMountRef.current) videoMountRef.current.innerHTML = '';
+      setVideoReady(false);
+    };
+  }, [track?.id, track?.video, track?.albumStart, track?.albumEnd, track?.duration]);
 
   // Smooth-ish playhead updates while playing (about 20 fps), plus loop / A-B enforcement
   useEffect(() => {
@@ -374,40 +390,43 @@ export default function App() {
     let raf = 0;
     let last = 0;
     const tick = (ts: number) => {
-      const a = audioRef.current;
-      if (a) {
-        const pb = playbackRef.current;
-        let t = a.currentTime;
+      const pb = playbackRef.current;
+      let t = readMediaTime();
+      if (t != null) {
         if (pb.abMode && pb.abMode.phase !== 'done') {
           const aSeg = segmentAround(pb.abMode.a, pb.duration);
           const bSeg = segmentAround(pb.abMode.b, pb.duration);
           if (abPhaseRef.current === 'A' && t >= aSeg.end - 0.03) {
             abPhaseRef.current = 'B';
             setAbMode((prev) => (prev ? { ...prev, phase: 'B' } : prev));
-            a.currentTime = bSeg.start;
+            writeMediaTime(bSeg.start);
             t = bSeg.start;
-            setCurrentTime(t);
           } else if (abPhaseRef.current === 'B' && t >= bSeg.end - 0.03) {
             if (pb.abLoop) {
               abPhaseRef.current = 'A';
               setAbMode((prev) => (prev ? { ...prev, phase: 'A' } : prev));
-              a.currentTime = aSeg.start;
+              writeMediaTime(aSeg.start);
               t = aSeg.start;
-              setCurrentTime(t);
             } else {
               abPhaseRef.current = 'done';
               setAbMode((prev) => (prev ? { ...prev, phase: 'done' } : prev));
-              a.pause();
+              pauseMedia();
               setIsPlaying(false);
-              setCurrentTime(bSeg.end);
+              writeMediaTime(bSeg.end);
+              t = bSeg.end;
             }
           }
         } else if (pb.loopSelection && pb.selection) {
           if (t >= pb.selection.end - 0.025) {
-            a.currentTime = pb.selection.start;
+            writeMediaTime(pb.selection.start);
             t = pb.selection.start;
-            setCurrentTime(t);
           }
+        }
+        if (t >= pb.duration - 0.03) {
+          pauseMedia();
+          setIsPlaying(false);
+          t = pb.duration;
+          setCurrentTime(t);
         }
         if (ts - last > 50) {
           setCurrentTime(t);
@@ -418,17 +437,14 @@ export default function App() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isPlaying]);
+  }, [isPlaying, readMediaTime, writeMediaTime, pauseMedia]);
 
   const seekRaw = useCallback(
     (t: number) => {
-      const a = audioRef.current;
-      if (!a || !track) return;
-      const clamped = clamp(t, 0, track.duration);
-      a.currentTime = clamped;
-      setCurrentTime(clamped);
+      if (!trackRef.current) return;
+      writeMediaTime(t, true);
     },
-    [track]
+    [writeMediaTime]
   );
 
   const seek = useCallback(
@@ -443,28 +459,37 @@ export default function App() {
   );
 
   const togglePlay = useCallback(() => {
-    const a = audioRef.current;
-    if (!a || !track) return;
-    if (a.paused) {
+    const tr = trackRef.current;
+    if (!tr) return;
+    if (mediaIsPaused()) {
       if (abMode && abPhaseRef.current === 'done') {
-        const seg = segmentAround(abMode.a, track.duration);
+        const seg = segmentAround(abMode.a, tr.duration);
         abPhaseRef.current = 'A';
         setAbMode({ ...abMode, phase: 'A' });
-        a.currentTime = seg.start;
-        setCurrentTime(seg.start);
-      } else if (
-        loopSelection &&
-        selection &&
-        (a.currentTime < selection.start || a.currentTime >= selection.end - 0.03)
-      ) {
-        a.currentTime = selection.start;
-        setCurrentTime(selection.start);
+        writeMediaTime(seg.start);
+      } else if (loopSelection && selection) {
+        const t = readMediaTime() ?? 0;
+        if (t < selection.start || t >= selection.end - 0.03) {
+          writeMediaTime(selection.start);
+        }
+      } else if (tr.video) {
+        const t = readMediaTime();
+        if (t != null && t >= tr.duration - 0.1) writeMediaTime(0);
       }
-      a.play().catch(() => setIsPlaying(false));
+      playMedia();
     } else {
-      a.pause();
+      pauseMedia();
     }
-  }, [track, abMode, loopSelection, selection]);
+  }, [
+    mediaIsPaused,
+    abMode,
+    loopSelection,
+    selection,
+    readMediaTime,
+    writeMediaTime,
+    playMedia,
+    pauseMedia,
+  ]);
 
   const stepTrack = useCallback(
     (delta: number) => {
@@ -515,41 +540,38 @@ export default function App() {
 
   const auditionPair = useCallback(
     (tx: number, ty: number) => {
-      const a = audioRef.current;
-      if (!a || !track) return;
-      const aTime = clamp(Math.min(tx, ty), 0, track.duration);
-      const bTime = clamp(Math.max(tx, ty), 0, track.duration);
+      const tr = trackRef.current;
+      if (!tr) return;
+      const aTime = clamp(Math.min(tx, ty), 0, tr.duration);
+      const bTime = clamp(Math.max(tx, ty), 0, tr.duration);
       setSelection(null);
       setLoopSelection(false);
       setAbLoop(false);
       abPhaseRef.current = 'A';
       setAbMode({ a: aTime, b: bTime, phase: 'A' });
-      const seg = segmentAround(aTime, track.duration);
-      a.currentTime = seg.start;
-      setCurrentTime(seg.start);
-      a.play().catch(() => setIsPlaying(false));
+      const seg = segmentAround(aTime, tr.duration);
+      writeMediaTime(seg.start, true);
+      playMedia();
     },
-    [track]
+    [writeMediaTime, playMedia]
   );
 
   const replayAb = useCallback(() => {
-    const a = audioRef.current;
-    if (!a || !track || !abMode) return;
-    const seg = segmentAround(abMode.a, track.duration);
+    const tr = trackRef.current;
+    if (!tr || !abMode) return;
+    const seg = segmentAround(abMode.a, tr.duration);
     abPhaseRef.current = 'A';
     setAbMode({ ...abMode, phase: 'A' });
-    a.currentTime = seg.start;
-    setCurrentTime(seg.start);
-    a.play().catch(() => setIsPlaying(false));
-  }, [track, abMode]);
+    writeMediaTime(seg.start, true);
+    playMedia();
+  }, [abMode, writeMediaTime, playMedia]);
 
   const stopAb = useCallback(() => {
-    const a = audioRef.current;
-    if (a) a.pause();
+    pauseMedia();
     setAbMode(null);
     setAbLoop(false);
     abPhaseRef.current = 'A';
-  }, []);
+  }, [pauseMedia]);
 
   const toggleAbLoop = useCallback(() => {
     if (abLoop) {
@@ -563,9 +585,34 @@ export default function App() {
   }, [abLoop, abMode, replayAb]);
 
   const albumUrl = index?.album.sourceUrl ?? 'https://www.youtube.com/watch?v=l2_6FqiNfdU';
+  const annotationMarkers: TimeMarker[] = (track?.video?.annotations ?? []).map((ann, i) => ({
+    time: ann.start,
+    label: String(i + 1),
+    title: `${formatTime(ann.start)} · ${ann.label}`,
+    variant: 'annotation',
+  }));
 
   let mainContent: ReactNode = null;
-  if (error && !track) {
+  if (view === 'overview') {
+    if (index) {
+      mainContent = (
+        <RepositoryOverview
+          tracks={index.tracks}
+          mcus={index.mcus ?? []}
+          onSelect={(id) => void selectTrack(id)}
+        />
+      );
+    } else if (error) {
+      mainContent = (
+        <div className="error-note">
+          <h2>Repository unavailable</h2>
+          <p>{error}</p>
+        </div>
+      );
+    } else {
+      mainContent = <LoadingNote label="Loading repository…" />;
+    }
+  } else if (error && !track) {
     mainContent = (
       <div className="error-note">
         <h2>Analysis unavailable</h2>
@@ -581,16 +628,26 @@ export default function App() {
     const b = track.beat;
     const p = track.pitch;
     const t = track.tonal;
-    const f = track.formants;
     const q = track.quality;
 
     const effectiveView: TimeView = viewRange ?? { start: 0, end: track.duration };
-    const markers: TimeMarker[] | undefined = abMode
-      ? [
-          { time: abMode.a, label: 'A' },
-          { time: abMode.b, label: 'B' },
-        ]
-      : undefined;
+    const annotations = track.video?.annotations ?? [];
+    const activeAnnotation =
+      annotations.find(
+        (ann) => currentTime >= ann.start && currentTime <= (ann.end ?? ann.start + 8),
+      ) ?? null;
+    const markers: TimeMarker[] | undefined =
+      abMode || annotationMarkers.length
+        ? [
+            ...(abMode
+              ? [
+                  { time: abMode.a, label: 'A' },
+                  { time: abMode.b, label: 'B' },
+                ]
+              : []),
+            ...annotationMarkers,
+          ]
+        : undefined;
     const interaction: ChartInteraction = {
       view: effectiveView,
       selection,
@@ -614,12 +671,6 @@ export default function App() {
           : `Weak tonal focus · ${pct(t.confidence)}`;
     const tonalTone: BadgeTone = t.confidence >= 0.55 ? 'good' : t.confidence >= 0.35 ? 'neutral' : 'warn';
 
-    const formantBadge =
-      f.reliableFraction < 0.3
-        ? `Sparse formants · ${pct(f.reliableFraction)} frames`
-        : `${pct(f.reliableFraction)} reliable formant frames`;
-    const formantTone: BadgeTone = f.reliableFraction < 0.3 ? 'warn' : f.reliableFraction >= 0.75 ? 'good' : 'neutral';
-
     const qualityBadge =
       q.hnrMedian == null || q.hnrCoverage < 0.3
         ? `Sparse HNR · ${pct(q.hnrCoverage)} coverage`
@@ -634,18 +685,73 @@ export default function App() {
     const abSegA = abMode ? segmentAround(abMode.a, track.duration) : null;
     const abSegB = abMode ? segmentAround(abMode.b, track.duration) : null;
     const abSim = abMode ? ssmSimilarity(track, abMode.a, abMode.b) : null;
+    const figureTabs: FigureTab[] = [
+      { number: 1, title: 'Beat & tempo tracking' },
+      { number: 2, title: 'Pitch tracking' },
+      { number: 3, title: 'Tonal center estimation' },
+      { number: 4, title: 'Self-similarity matrix' },
+      { number: 5, title: 'Voice quality & timbre' },
+    ];
 
     mainContent = (
       <>
-        <TrackHeader track={track} albumUrl={albumUrl} selectedCount={index?.tracks.length ?? 10} />
+        <TrackHeader track={track} albumUrl={albumUrl} />
+        <ItemMetadataPanel track={track} />
+
+        {track.video && track.video.provider === 'youtube' && (
+          <section className="video-stage" aria-label="Embedded source video">
+            <div className={`video-layout ${annotations.length > 0 ? 'has-annotations' : ''}`}>
+              <div className="video-frame">
+                <div ref={videoMountRef} className="video-embed" />
+                <button
+                  type="button"
+                  className={`video-toggle ${isPlaying ? 'playing' : ''}`}
+                  onClick={togglePlay}
+                  disabled={!videoReady}
+                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                >
+                  {!videoReady ? (
+                    <span className="video-loading">Loading video…</span>
+                  ) : isPlaying ? (
+                    <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+                      <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+                      <path d="M8 5v14l11-7z" fill="currentColor" />
+                    </svg>
+                  )}
+                </button>
+                {activeAnnotation && (
+                  <div className="video-annotation" aria-live="polite">
+                    <span className="video-annotation-kicker">
+                      Annotation · {formatTime(activeAnnotation.start)}–
+                      {formatTime(activeAnnotation.end ?? activeAnnotation.start + 8)}
+                    </span>
+                    <strong>{activeAnnotation.label}</strong>
+                    <p>{activeAnnotation.body}</p>
+                  </div>
+                )}
+              </div>
+              {annotations.length > 0 && (
+                <div className="annotation-column">
+                  <AnnotationBrowser
+                    annotations={annotations}
+                    activeId={activeAnnotation?.id ?? null}
+                    onSeek={seek}
+                  />
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         <section className="workbench" aria-label="Analysis workbench">
           <div className="workbench-head">
             <span className="wb-title">Analysis workbench</span>
             <span className="wb-hint">
-              Drag across any chart to select a region and compare its pitch, chroma, formants and
-              timbre · click a cell in the self-similarity matrix to audition an A↔B pair · zoom and
-              pan to inspect long clips.
+              Click or drag charts to seek and select regions for loop/zoom · switch figures
+              with the tabs above · click an SSM cell for A↔B audition.
             </span>
           </div>
 
@@ -707,12 +813,6 @@ export default function App() {
                   <em>centroid</em>{' '}
                   {regionSummary.medCentroid != null
                     ? `${Math.round(regionSummary.medCentroid)} Hz`
-                    : '—'}
-                </span>
-                <span>
-                  <em>formants</em>{' '}
-                  {regionSummary.medF1 != null
-                    ? `F1 ${Math.round(regionSummary.medF1)} / F2 ${Math.round(regionSummary.medF2!)} Hz`
                     : '—'}
                 </span>
               </div>
@@ -784,9 +884,11 @@ export default function App() {
           )}
         </section>
 
+        <FigureTabs tabs={figureTabs} active={activeFigure} onSelect={setActiveFigure} />
+
         <Figure
           number={1}
-          title="Beat & tempo tracking"
+          active={activeFigure === 1}
           badge={beatBadge}
           tone={beatTone}
           caption={
@@ -832,7 +934,7 @@ export default function App() {
 
         <Figure
           number={2}
-          title="Pitch tracking"
+          active={activeFigure === 2}
           badge={pitchBadge}
           tone={pitchTone}
           caption={
@@ -885,7 +987,7 @@ export default function App() {
 
         <Figure
           number={3}
-          title="Tonal center estimation"
+          active={activeFigure === 3}
           badge={tonalBadge}
           tone={tonalTone}
           caption={
@@ -943,7 +1045,7 @@ export default function App() {
 
         <Figure
           number={4}
-          title="Self-similarity matrix"
+          active={activeFigure === 4}
           badge={`${track.ssm.n} × ${track.ssm.n} frames`}
           tone="neutral"
           caption={
@@ -977,60 +1079,10 @@ export default function App() {
           </div>
         </Figure>
 
-        <Figure
-          number={5}
-          title="Formants & vowel space"
-          badge={formantBadge}
-          tone={formantTone}
-          caption={
-            <>
-              F1–F2 scatter over voiced frames, colored from start (teal) to end (rust), paired with
-              F1 and F2 trajectories over time. Median estimates: F1{' '}
-              <strong>{f.f1Median ?? '—'} Hz</strong>, F2 <strong>{f.f2Median ?? '—'} Hz</strong>.
-              Formants reflect vocal-tract resonances and vowel openness/frontness; reliability is
-              lower for noisy or multi-singer field recordings, and the spread diagnostics below
-              show how stable the estimates are. In the scatter, hover a point for its time and
-              F1/F2 values, click it to seek, and drag-select or zoom to emphasize a time window.
-            </>
-          }
-          diagnostics={[
-            {
-              label: 'Reliable formant frames',
-              value: `${f.validFrames}/${f.totalFrames} (${pct(f.reliableFraction)})`,
-              warn: f.reliableFraction < 0.3,
-            },
-            { label: 'F1 spread (MAD)', value: `${f.f1Mad ?? '—'} Hz` },
-            { label: 'F2 spread (MAD)', value: `${f.f2Mad ?? '—'} Hz` },
-          ]}
-          method="Method: Praat Burg formant estimation (max 5 formants, ceiling 5500 Hz, 25 ms window); plotted points filtered to plausible vocal ranges (F1 180–1200 Hz, F2 500–3200 Hz) and downsampled for display. Reliability fraction = valid frames / sampled frames; MAD = median absolute deviation."
-        >
-          <div className="formant-grid">
-            <div>
-              <div className="mini-label">Vowel-space scatter · hover / click a point</div>
-              <FormantScatter
-                formants={f}
-                duration={track.duration}
-                currentTime={currentTime}
-                onSeek={seek}
-                interaction={interaction}
-              />
-            </div>
-            <div>
-              <div className="mini-label">Formant trajectories over time</div>
-              <FormantTrack
-                formants={f}
-                duration={track.duration}
-                currentTime={currentTime}
-                onSeek={seek}
-                interaction={interaction}
-              />
-            </div>
-          </div>
-        </Figure>
 
         <Figure
-          number={6}
-          title="Voice quality & timbre"
+          number={5}
+          active={activeFigure === 5}
           badge={qualityBadge}
           tone={qualityTone}
           caption={
@@ -1069,127 +1121,58 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div className="page-scroll">
       <header className="masthead">
         <div className="masthead-rule">
-          <span>Analytical Listening Atlas</span>
+          <nav className="site-nav" aria-label="Primary navigation">
+            <button
+              type="button"
+              className={view === 'overview' ? 'active' : ''}
+              onClick={showOverview}
+            >
+              Home
+            </button>
+            <button type="button" onClick={() => setMethodsOpen(true)}>
+              About
+            </button>
+          </nav>
           <span>Prototype · 2026</span>
         </div>
         <div className="masthead-main">
-          <div>
-            <p className="eyebrow">Album listening companion</p>
-            <h1>Les Voix du Monde</h1>
+          <div className="masthead-title-block">
+            <h1
+              style={
+                {
+                  '--masthead-underline': `url(${assetUrl('logos/brand-underline.svg')})`,
+                } as CSSProperties
+              }
+            >
+              German Music Cultures
+            </h1>
             <p className="subtitle">
-              Une anthologie des expressions vocales · <em>Voices of the World</em>
+              An interactive repository of diverse heritages and creativities in a post-migration
+              society.
             </p>
           </div>
-          <p className="abstract">
-            Ten vocal recordings from the 1996 <em>Le Chant du Monde</em> anthology, split from the
-            album video at its published track timestamps and read through signal analysis. Each
-            plate pairs a recording with visual estimates of pulse, pitch, tonal focus, recurrence,
-            and vocal timbre, with multi-estimator diagnostics that make uncertainty visible.
-            Estimates are exploratory readings of complex recordings—not definitive transcriptions
-            or claims about how a tradition “should” sound.
-          </p>
-        </div>
-        <div className="masthead-meta">
-          <span>Le Chant du Monde · 1996</span>
-          <span>
-            {index?.tracks.length ?? 10} of {album?.trackCount ?? 105} pieces selected
-          </span>
-          <a href={albumUrl} target="_blank" rel="noreferrer">
-            Album video source ↗
-          </a>
         </div>
       </header>
 
-      <div className="layout">
-        <aside className="sidebar" aria-label="Track index">
-          <div className="sidebar-head">
-            <span className="sidebar-label">Selected pieces</span>
-            <span className="sidebar-count">{index?.tracks.length ?? '—'}</span>
-          </div>
-          <ol className="track-list">
-            {index?.tracks.map((tr) => (
-              <li key={tr.id}>
-                <button
-                  type="button"
-                  className={`track-button ${selectedId === tr.id ? 'active' : ''}`}
-                  onClick={() => void selectTrack(tr.id)}
-                  aria-current={selectedId === tr.id ? 'true' : undefined}
-                >
-                  <span className="track-num">{String(tr.num).padStart(2, '0')}</span>
-                  <span className="track-text">
-                    <span className="track-title">{tr.title}</span>
-                    <span className="track-meta">
-                      {tr.region} · {formatTime(tr.duration)}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-
-          {album && (
-            <details className="album-index">
-              <summary>
-                Full album tracklist <span>({album.trackCount})</span>
-              </summary>
-              <p className="small-note">
-                Timestamps from the video description. Only the ten highlighted entries have
-                analyses in this prototype.
-              </p>
-              <div className="album-scroll">
-                <ol>
-                  {album.tracks.map((e) => (
-                    <li key={e.index} className={e.selectedId ? 'is-selected' : ''}>
-                      {e.selectedId ? (
-                        <button
-                          type="button"
-                          className="album-entry"
-                          onClick={() => {
-                            if (e.selectedId) void selectTrack(e.selectedId);
-                          }}
-                        >
-                          <span className="album-ts">{e.timestamp}</span>
-                          <span>{e.label}</span>
-                        </button>
-                      ) : (
-                        <span className="album-entry disabled">
-                          <span className="album-ts">{e.timestamp}</span>
-                          <span>{e.label}</span>
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </details>
-          )}
-
-          <div className="sidebar-note">
-            <p>
-              <strong>How to read this.</strong> Click any chart to seek; drag across a chart or
-              waveform to select and compare a region; click an SSM cell to audition two moments.
-              Amber lines mark estimates and are shown with multi-estimator diagnostics. A weak
-              pulse or tonal focus is a result, not a failure.
-            </p>
-          </div>
-        </aside>
-
-        <main className="main-column">{mainContent}</main>
+      <div className={`layout ${view === 'overview' ? 'overview-layout' : ''}`}>
+        {view === 'item' && index && (
+          <TrackSidebar
+            tracks={index.tracks}
+            selectedId={selectedId}
+            onSelect={(id) => void selectTrack(id)}
+            onOverview={showOverview}
+          />
+        )}
+        <main className={`main-column ${view === 'overview' ? 'overview-column' : ''}`}>
+          {mainContent}
+        </main>
       </div>
 
-      <footer className="colophon">
-        <p>
-          {index?.album.methodNotes ??
-            'Analyses computed from audio split at the track timestamps in the album video description. Estimates are exploratory.'}
-        </p>
-        <p>
-          Built as a rapid prototype with React, Canvas, librosa and Praat (parselmouth). Audio
-          clips are derived from the linked YouTube upload for local research/demo use; analyses
-          are regenerated by the Python pipeline in <code>scripts/</code>.
-        </p>
-      </footer>
+      <Colophon />
+      </div>
 
       <audio
         ref={audioRef}
@@ -1205,80 +1188,33 @@ export default function App() {
         }}
       />
 
-      <div className={`player-dock ${track ? 'visible' : 'hidden'}`} aria-hidden={!track}>
-        {track && (
-          <div className="player-inner">
-            <div className="player-controls">
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => stepTrack(-1)}
-                aria-label="Previous selected track"
-              >
-                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-                  <path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="play-btn"
-                onClick={togglePlay}
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-              >
-                {isPlaying ? (
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" fill="currentColor" />
-                  </svg>
-                )}
-              </button>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => stepTrack(1)}
-                aria-label="Next selected track"
-              >
-                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-                  <path d="M16 5h2v14h-2zM5 5l10 7-10 7z" fill="currentColor" />
-                </svg>
-              </button>
-            </div>
-            <div className="player-meta">
-              <span className="player-kicker">
-                Now listening · {String(track.num).padStart(2, '0')} · {track.region}
-              </span>
-              <span className="player-title">{track.title}</span>
-            </div>
-            <div className="player-scrub">
-              <PlayerWaveform
-                waveform={track.waveform}
-                beats={track.beat}
-                duration={track.duration}
-                currentTime={currentTime}
-                onSeek={seek}
-                onSelectRange={handleSelectRange}
-                selection={selection}
-                view={viewRange}
-                markers={
-                  abMode
+      {track && (
+        <PlayerDock
+          track={track}
+          isPlaying={isPlaying}
+          currentTime={currentTime}
+          onTogglePlay={togglePlay}
+          onStepTrack={stepTrack}
+          onSeek={seek}
+          onSelectRange={handleSelectRange}
+          selection={selection}
+          viewRange={viewRange}
+          markers={
+            annotationMarkers.length || abMode
+              ? [
+                  ...(abMode
                     ? [
                         { time: abMode.a, label: 'A' },
                         { time: abMode.b, label: 'B' },
                       ]
-                    : undefined
-                }
-              />
-              <div className="player-times">
-                <span>{formatTimePrecise(currentTime)}</span>
-                <span>{formatTime(track.duration)}</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+                    : []),
+                  ...annotationMarkers,
+                ]
+              : undefined
+          }
+        />
+      )}
+      <MethodsDrawer open={methodsOpen} onClose={() => setMethodsOpen(false)} />
     </div>
   );
 }

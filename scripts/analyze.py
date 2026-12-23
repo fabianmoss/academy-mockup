@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compute beat, pitch, tonal, self-similarity, formant and voice-quality analyses.
+"""Compute beat, pitch, tonal, self-similarity and voice-quality analyses.
 
 Reads the 10 selected clips from public/audio/*.mp3 and writes one compact JSON per
 track plus an index to public/data/.
@@ -17,7 +17,6 @@ import numpy as np
 import librosa
 import soundfile as sf
 import parselmouth
-from parselmouth.praat import call
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 
@@ -491,66 +490,7 @@ def analyze_track(track):
         "novelty": novelty,
     }
 
-    # ---------- praat formants & voice quality ----------
-    wav_path = Path(tempfile.gettempdir()) / f"atlas_{tid}.wav"
-    sf.write(str(wav_path), y, sr, subtype="PCM_16")
-    snd = parselmouth.Sound(str(wav_path))
-    try:
-        formant = snd.to_formant_burg(
-            time_step=0.02, max_number_of_formants=5, maximum_formant=5500.0,
-            window_length=0.025, pre_emphasis_from=50.0,
-        )
-        ftimes = np.arange(0.02, duration, 0.03)
-        pts = []
-        valid_formant_frames = 0
-        for t in ftimes:
-            try:
-                f1 = formant.get_value_at_time(1, float(t))
-                f2 = formant.get_value_at_time(2, float(t))
-            except Exception:
-                continue
-            if f1 is None or f2 is None or math.isnan(f1) or math.isnan(f2):
-                continue
-            if 180.0 <= f1 <= 1200.0 and 500.0 <= f2 <= 3200.0:
-                valid_formant_frames += 1
-                pts.append([rnd(float(t), 2), rnd(float(f1), 1), rnd(float(f2), 1)])
-        # cap points for compact payload
-        if len(pts) > 1600:
-            sel = np.linspace(0, len(pts) - 1, 1600).astype(int)
-            pts = [pts[i] for i in sel]
-    except Exception as e:
-        print("formant error", tid, e, flush=True)
-        pts = []
-        valid_formant_frames = 0
-        ftimes = np.array([])
-    total_formant_frames = max(1, len(ftimes))
-    reliable_fraction = valid_formant_frames / total_formant_frames
-    if pts:
-        f1s = np.array([p[1] for p in pts], dtype=float)
-        f2s = np.array([p[2] for p in pts], dtype=float)
-        f1_med = float(np.median(f1s))
-        f2_med = float(np.median(f2s))
-        formants = {
-            "points": pts,
-            "f1Min": rnd(float(np.percentile(f1s, 5)), 0),
-            "f1Max": rnd(float(np.percentile(f1s, 95)), 0),
-            "f2Min": rnd(float(np.percentile(f2s, 5)), 0),
-            "f2Max": rnd(float(np.percentile(f2s, 95)), 0),
-            "f1Median": rnd(f1_med, 0),
-            "f2Median": rnd(f2_med, 0),
-            "f1Mad": rnd(float(np.median(np.abs(f1s - f1_med))), 0),
-            "f2Mad": rnd(float(np.median(np.abs(f2s - f2_med))), 0),
-            "validFrames": int(valid_formant_frames),
-            "totalFrames": int(total_formant_frames),
-            "reliableFraction": rnd(reliable_fraction, 2),
-        }
-    else:
-        formants = {
-            "points": [], "f1Min": None, "f1Max": None, "f2Min": None, "f2Max": None,
-            "f1Median": None, "f2Median": None, "f1Mad": None, "f2Mad": None,
-            "validFrames": 0, "totalFrames": int(total_formant_frames), "reliableFraction": 0.0,
-        }
-
+    # ---------- praat voice quality (HNR) ----------
     # harmonicity (HNR)
     try:
         harm = snd.to_harmonicity(time_step=0.02, minimum_pitch=60.0)
@@ -608,6 +548,9 @@ def analyze_track(track):
         "title": track["title"],
         "region": track["region"],
         "note": track.get("note", ""),
+        "mcuId": track.get("mcuId"),
+        "mcu": track.get("mcu"),
+        "metadata": track.get("metadata"),
         "albumStart": track["start"],
         "albumEnd": track["end"],
         "duration": round(duration, 2),
@@ -617,14 +560,20 @@ def analyze_track(track):
         "pitch": pitch,
         "tonal": tonal,
         "ssm": ssm,
-        "formants": formants,
         "quality": quality,
     }
+    if "sourceUrl" in track:
+        result["sourceUrl"] = track["sourceUrl"]
+    if "video" in track:
+        result["video"] = track["video"]
     out_path = DATA_DIR / f"{tid}.json"
     out_path.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     print(f"[done] {tid} duration={duration:.1f}s bpm={beat['bpm']} conf={beat['confidence']} center={tonal['centerName']} ({tonal['confidence']}) json={out_path.stat().st_size//1024}KB", flush=True)
-    return {
+    summary = {
         "id": tid, "num": track["num"], "title": track["title"], "region": track["region"],
+        "note": track.get("note", ""),
+        "mcuId": track.get("mcuId"), "mcu": track.get("mcu"),
+        "metadata": track.get("metadata"),
         "albumStart": track["start"], "albumEnd": track["end"], "duration": round(duration, 2),
         "audio": f"/audio/{tid}.mp3", "data": f"/data/{tid}.json",
         "summary": {
@@ -634,6 +583,11 @@ def analyze_track(track):
             "hnrMedian": quality["hnrMedian"],
         },
     }
+    if "sourceUrl" in track:
+        summary["sourceUrl"] = track["sourceUrl"]
+    if "video" in track:
+        summary["video"] = track["video"]
+    return summary
 
 
 def main():
@@ -659,8 +613,11 @@ def main():
         existing[r["id"]] = r
     ordered = []
     for t in json.loads((ROOT / "scripts" / "tracks.json").read_text()):
+        if t.get("hidden"):
+            continue
         if t["id"] in existing:
             ordered.append(existing[t["id"]])
+    mcus = json.loads((ROOT / "scripts" / "mcus.json").read_text())
     index = {
         "album": {
             "title": "Les Voix du Monde",
@@ -668,12 +625,13 @@ def main():
             "year": 1996,
             "label": "Le Chant du Monde",
             "sourceUrl": "https://www.youtube.com/watch?v=l2_6FqiNfdU",
-            "methodNotes": "Analyses computed from audio split at the track timestamps in the album video description. Estimates are exploratory and not definitive; pitch and tonal-center labels use 12-TET note names only as approximate reference points. Multi-estimator diagnostics (DP/PLP/autocorrelation tempo, CENS/CQT center, quarter stability, formant spread) and a multi-pitch salience/pitch-candidate analysis (Essentia MultiPitchKlapuri + PitchSalienceFunction) applied to every track expose where the evidence is weak or conflicting.",
+            "methodNotes": "Analyses computed from audio split at the track timestamps in the album video description. Estimates are exploratory and not definitive; pitch and tonal-center labels use 12-TET note names only as approximate reference points. Multi-estimator diagnostics (DP/PLP/autocorrelation tempo, CENS/CQT center, quarter stability) and a multi-pitch salience/pitch-candidate analysis (Essentia MultiPitchKlapuri + PitchSalienceFunction) applied to every track expose where the evidence is weak or conflicting.",
         },
         "tracks": ordered,
+        "mcus": mcus,
     }
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2))
-    print(f"[index] wrote {index_path} with {len(ordered)} tracks", flush=True)
+    print(f"[index] wrote {index_path} with {len(ordered)} visible tracks", flush=True)
 
 
 if __name__ == "__main__":

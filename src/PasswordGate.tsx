@@ -43,14 +43,15 @@ export default function PasswordGate({ children }: { children: ReactNode }) {
     <main className="gate-shell">
       <section className="gate-card" aria-labelledby="gate-title">
         <div className="gate-rule">
-          <span>Les Voix du Monde</span>
-          <span>Analytical Listening Atlas</span>
+          <span>German Music Cultures</span>
+          <span>Research repository</span>
         </div>
         <p className="gate-kicker">Restricted edition</p>
-        <h1 id="gate-title">Enter the listening atlas</h1>
+        <h1 id="gate-title">Enter the repository</h1>
         <p className="gate-copy">
-          This annotated edition is shared with a passphrase. Enter it below to open the
-          plates, analyses and audio player.
+          This interactive repository and compendium of diverse heritages and creativities in a
+          post-migration society is shared with a passphrase. Enter it below to open the plates,
+          analyses and audio player.
         </p>
         <form className="gate-form" onSubmit={submit}>
           <label htmlFor="gate-password">Passphrase</label>

@@ -5,21 +5,121 @@ Creates a known pulse train + harmonic tone (A3 = 220 Hz, 120 BPM) and checks:
   * DP beat tracker recovers ~120 BPM
   * MultiPitchKlapuri detects both tones in a synthetic 220 + 330 Hz mixture
   * CENS/CQT chroma profiles agree on pitch-class center A
-  * Praat formant estimation runs and returns finite values on a synthetic vowel-like signal
 """
+import json
 import math
-import tempfile
 from pathlib import Path
 
 import librosa
 import numpy as np
-import parselmouth
-import soundfile as sf
 
 SR = 22050
 DUR = 12.0
 F0 = 220.0
 BPM = 120.0
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def validate_metadata():
+    """Check selected-track metadata, audio/data files and video annotations."""
+    results = []
+    tracks = json.loads((ROOT / "scripts" / "tracks.json").read_text())
+    mcus = json.loads((ROOT / "scripts" / "mcus.json").read_text())
+    mcu_by_id = {m.get("id"): m.get("name") for m in mcus}
+    ids = [t.get("id") for t in tracks]
+    results.append(
+        (
+            "track ids unique",
+            f"{len(tracks)} tracks",
+            len(ids) == len(set(ids)) and all(bool(i) for i in ids),
+        )
+    )
+    errors = []
+    video_items = 0
+    annotation_total = 0
+    for track in tracks:
+        tid = track.get("id", "?")
+        start = track.get("start")
+        end = track.get("end")
+        if not isinstance(start, (int, float)) or not isinstance(end, (int, float)) or end <= start:
+            errors.append(f"{tid}: invalid start/end")
+            continue
+        duration = end - start
+        if not (ROOT / "public" / "audio" / f"{tid}.mp3").exists():
+            errors.append(f"{tid}: missing audio clip")
+        data_path = ROOT / "public" / "data" / f"{tid}.json"
+        if not data_path.exists():
+            errors.append(f"{tid}: missing analysis JSON")
+        else:
+            data = json.loads(data_path.read_text())
+            if abs(data.get("duration", 0) - duration) > 1.5:
+                errors.append(
+                    f"{tid}: analysis duration {data.get('duration')} differs from clip length {duration}"
+                )
+        if not track.get("mcu"):
+            errors.append(f"{tid}: missing mcu")
+        if not (track.get("metadata") or {}).get("collection"):
+            errors.append(f"{tid}: missing metadata.collection")
+        if not track.get("hidden"):
+            mcu_id = track.get("mcuId")
+            if not mcu_id or mcu_id not in mcu_by_id:
+                errors.append(f"{tid}: visible item has no valid mcuId")
+            elif track.get("mcu") != mcu_by_id[mcu_id]:
+                errors.append(f"{tid}: mcu label does not match MCU registry")
+        video = track.get("video")
+        if video:
+            video_items += 1
+            if video.get("provider") != "youtube" or not video.get("videoId"):
+                errors.append(f"{tid}: invalid video metadata")
+            if not track.get("sourceUrl"):
+                errors.append(f"{tid}: missing sourceUrl")
+            prev_start = -1.0
+            seen_ids = set()
+            for ann in video.get("annotations", []):
+                annotation_total += 1
+                aid = ann.get("id")
+                ann_start = ann.get("start")
+                ann_end = ann.get("end", (ann_start or 0) + 8)
+                if not aid or aid in seen_ids or not ann.get("label") or not ann.get("body"):
+                    errors.append(f"{tid}: annotation {aid or '?'} missing required fields or duplicate id")
+                if aid:
+                    seen_ids.add(aid)
+                if (
+                    not isinstance(ann_start, (int, float))
+                    or not isinstance(ann_end, (int, float))
+                    or not (0 <= ann_start < ann_end <= duration)
+                ):
+                    errors.append(f"{tid}: annotation {aid or '?'} out of range")
+                elif ann_start < prev_start:
+                    errors.append(f"{tid}: annotations not sorted by start time")
+                if isinstance(ann_start, (int, float)):
+                    prev_start = ann_start
+    results.append(
+        (
+            "track metadata & annotations",
+            f"{len(tracks)} tracks · {video_items} video · {annotation_total} annotations",
+            not errors,
+        )
+    )
+    mcu_ids = [m.get("id") for m in mcus]
+    mcu_numbers = [m.get("number") for m in mcus]
+    mcu_ok = (
+        len(mcus) > 0
+        and len(mcu_ids) == len(set(mcu_ids))
+        and len(mcu_numbers) == len(set(mcu_numbers))
+        and all(bool(m.get("name")) for m in mcus)
+    )
+    active_mcus = len({t.get("mcuId") for t in tracks if not t.get("hidden")})
+    results.append(
+        (
+            "MCU registry & assignments",
+            f"{len(mcus)} MCUs · {active_mcus} active · {len(mcus) - active_mcus} inactive",
+            mcu_ok,
+        )
+    )
+    for err in errors:
+        print(f"[metadata] {err}")
+    return results
 
 
 def main():
@@ -94,29 +194,7 @@ def main():
     tonal_ok = c1 == "A" and c2 == "A"
     results.append(("tonal center CENS/CQT", f"{c1} / {c2}", tonal_ok))
 
-    # Praat formant extraction sanity (finite values on a vowel-like signal)
-    try:
-        wav_path = Path(tempfile.gettempdir()) / "atlas_validate.wav"
-        sf.write(str(wav_path), y, SR, subtype="PCM_16")
-        snd = parselmouth.Sound(str(wav_path))
-        formant = snd.to_formant_burg(
-            time_step=0.02, max_number_of_formants=5, maximum_formant=5500.0,
-            window_length=0.025, pre_emphasis_from=50.0,
-        )
-        vals = []
-        for tt in np.arange(0.2, DUR - 0.2, 0.05):
-            try:
-                f1 = formant.get_value_at_time(1, float(tt))
-                f2 = formant.get_value_at_time(2, float(tt))
-                if f1 is not None and f2 is not None and np.isfinite(f1) and np.isfinite(f2):
-                    vals.append((f1, f2))
-            except Exception:
-                pass
-        formant_ok = len(vals) > 10
-        results.append(("Praat formant extraction", f"{len(vals)} finite frames", formant_ok))
-        wav_path.unlink(missing_ok=True)
-    except Exception as e:
-        results.append(("Praat formant extraction", f"error: {e}", False))
+    results.extend(validate_metadata())
 
     print("\nSynthetic validation checks")
     print("=" * 68)

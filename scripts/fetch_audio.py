@@ -38,7 +38,7 @@ for t in tracks:
                 str(ROOT / ".venv" / "bin" / "yt-dlp"), "-4", "-f", "140",
                 "--download-sections", f"*{ts(t['start'])}-{ts(t['end'])}",
                 "--force-keyframes-at-cuts", "--no-part",
-                "-o", str(raw), "--force-overwrites", VIDEO,
+                "-o", str(raw), "--force-overwrites", t.get("sourceUrl", VIDEO),
             ]
             r = subprocess.run(cmd, cwd=RAW, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             if valid_audio(raw):
